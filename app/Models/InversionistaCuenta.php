@@ -14,6 +14,7 @@ class InversionistaCuenta extends Model
     protected $table = 'inversionista_cuentas';
 
     protected $fillable = [
+        'banco_nombre',
         'nro_cuenta',
         'inversionista_id',
     ];

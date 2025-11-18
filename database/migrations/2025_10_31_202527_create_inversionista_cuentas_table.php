@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('inversionista_cuentas', function (Blueprint $table) {
             $table->id();
+            $table->string('banco_nombre', 50)->nullable();
             $table->string('nro_cuenta',25);
             $table->unsignedBigInteger('inversionista_id');
             $table->timestamps();

@@ -28,6 +28,12 @@
                         </li>
 
                         <li class="nav-item">
+                            <a class="nav-link" id="tab-colaterales-tab" data-toggle="tab" href="#tab-colaterales" role="tab" aria-controls="tab-colaterales" aria-selected="false">
+                                <i class="fas fa-user-friends"></i> Colaterales
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
                             <a class="nav-link" id="tab-archivos-tab" data-toggle="tab" href="#tab-archivos" role="tab" aria-controls="tab-archivos" aria-selected="false">
                                 <i class="fas fa-cloud-upload-alt"></i> Archivos Relacionados
                             </a>
@@ -242,18 +248,18 @@
 <div class="row">
 
 
-    {{-- Número de Cuenta Principal --}}
+    {{-- Ocupación / Profesión --}}
     <div class="col-md-6">
         <div class="form-group">
-            <label for="nro_cuenta_principal">Número de Cuenta Principal</label><b> (*)</b>
+            <label for="ocupacion">Ocupación / Profesión</label><b> (*)</b>
             <div class="input-group mb-3">
                 <div class="input-group-prepend">
                     <span class="input-group-text"><i class="fas fa-file-invoice-dollar"></i></span>
                 </div>
-                <input type="text" id="nro_cuenta_principal" name="nro_cuenta_principal" class="form-control" value="{{ $inversionista->nro_cuenta_principal }}" disabled
-                       placeholder="Ingresa tu Número de Cuenta Principal" >
+                <input type="text" id="ocupacion" name="ocupacion" class="form-control" value="{{ $inversionista->ocupacion }}" disabled
+                       placeholder="Ingrese Ocupación / Profesión" >
             </div>
-            @error('nro_cuenta_principal')
+            @error('ocupacion')
                 <small class="text-danger">{{ $message }}</small>
             @enderror
         </div>
@@ -297,53 +303,152 @@
 
                         </div>
 
-                        {{-- ===== TAB 3: INFORMACIÓN FINANCIERA ===== --}}
+                        {{-- ===== TAB 2: INFORMACIÓN FINANCIERA ===== --}}
                         <div class="tab-pane fade" id="tab-financiera" role="tabpanel" aria-labelledby="tab-financiera-tab">
 
-                            {{-- Contador (se genera automáticamente con JS) --}}    
-                            {{-- Contenedor de Cuentas Adicionales --}}
-                            <div id="cuentas-container">
+    {{-- Cuentas Bancarias Registradas --}}
+    <h5 class="mb-3">
+        <i class="fas fa-university"></i> Cuentas Bancarias Registradas
+    </h5>
 
-                            @if($inversionista->cuentas->count() > 0)
-                                @foreach($inversionista->cuentas as $index => $cuenta)
-                                <div class="form-group cuenta-item">
-                                    <label>Cuenta Adicional #{{ $index + 1 }}</label>
-                                    <div class="input-group mb-3">
-                                        <div class="input-group-prepend">
-                                            <span class="input-group-text"><i class="fas fa-file-invoice-dollar"></i></span>
-                                        </div>
-                                        <input type="text" 
-                                            class="form-control"
-                                            maxlength="20"
-                                            value="{{ $cuenta->nro_cuenta }}"
-                                            disabled
-                                            >
-                                        <div class="input-group-append">
-                                        </div>
-                                    </div>
-                                </div>
-                                @endforeach
-                            @else
-                                <div class="form-group cuenta-item">
-                                    <label>Cuenta Adicional #0</label>
-                                    <div class="input-group mb-3">
-                                        <div class="input-group-prepend">
-                                            <span class="input-group-text"><i class="fas fa-file-invoice-dollar"></i></span>
-                                        </div>
-                                        <input type="text" 
-                                            class="form-control"
-                                            placeholder="No hay Cuentas Adicionales rgistradas"
-                                            maxlength="20"
-                                            disabled
-                                            >
-                                        <div class="input-group-append">
-                                        </div>
-                                    </div>
-                                </div>
+    @if($inversionista->cuentas && $inversionista->cuentas->count() > 0)
+        <div class="table-responsive">
+            <table class="table table-striped table-bordered table-hover">
+                <thead class="bg-primary text-white">
+                    <tr>
+                        <th width="5%" class="text-center">#</th>
+                        <th width="25%">Banco</th>
+                        <th width="50%">Número de Cuenta / CCI</th>
+                        <th width="20%" class="text-center">Fecha Registro</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($inversionista->cuentas as $index => $cuenta)
+                        <tr>
+                            <td class="text-center">{{ $index + 1 }}</td>
+                            <td>
+                                <i class="fas fa-university text-primary"></i> 
+                                <strong>{{ $cuenta->banco_nombre }}</strong>
+                            </td>
+                            <td>
+                                <strong class="text-muted">
+                                    {{ $cuenta->nro_cuenta }}
+                                </strong>
+                            </td>
+                            <td class="text-center">
+                                <strong class="text-muted">
+                                    <i class="fas fa-calendar"></i> 
+                                    {{ $cuenta->created_at->format('d/m/Y') }}
+                                </strong>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
 
-                            @endif
-                            </div>
+        {{-- Resumen de Cuentas --}}
+        <div class="alert alert-info mt-3">
+            <i class="fas fa-info-circle"></i> 
+            <strong>Total de cuentas registradas:</strong> {{ $inversionista->cuentas->count() }}
+        </div>
+    @else
+        <div class="alert alert-warning text-center">
+            <i class="fas fa-exclamation-triangle fa-2x mb-2"></i>
+            <p class="mb-0">No hay cuentas bancarias registradas para este inversionista.</p>
+        </div>
+    @endif
+
                         </div>
+
+{{-- ===== TAB 3: COLATERALES ===== --}}
+<div class="tab-pane fade" id="tab-colaterales" role="tabpanel" aria-labelledby="tab-colaterales-tab">
+
+    <div class="alert alert-info">
+        <i class="fas fa-info-circle"></i> 
+        <strong>Colaterales Registrados:</strong> Personas de referencia asociadas al inversionista.
+    </div>
+
+    @if($inversionista->colaterales && $inversionista->colaterales->count() > 0)
+
+        <div class="container-fluid px-0">
+            <div class="row">
+
+                @foreach($inversionista->colaterales as $index => $colateral)
+                    <div class="col-12 mb-3">
+                        <div class="card border-info">
+
+                            <div class="card-header bg-info text-white">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-user-friends"></i> Colateral #{{ $index + 1 }}
+                                </h5>
+                            </div>
+
+                            <div class="card-body">
+
+                                <div class="row">
+                                    {{-- Nombres --}}
+                                    <div class="col-md-6 form-group mb-2">
+                                        <label class="font-weight-bold">
+                                            <i class="fas fa-user"></i> Nombres y Apellidos:
+                                        </label>
+                                        <p class="ml-3">
+                                    {{ $colateral->nombres }} {{ $colateral->apellidos ?? 'No especificada' }}
+                                        </p>
+                                    </div>
+
+                                    {{-- Email --}}
+                                    <div class="col-md-6 form-group mb-2">
+                                        <label class="font-weight-bold">
+                                            <i class="fas fa-envelope"></i> Email:
+                                        </label>
+                                        <p class="ml-3">{{ $colateral->email ?? 'No especificada' }}</p>
+                                    </div>
+
+                                    {{-- Teléfono --}}
+                                    <div class="col-md-6 form-group mb-2">
+                                        <label class="font-weight-bold">
+                                            <i class="fas fa-phone"></i> Teléfono:
+                                        </label>
+                                        <p class="ml-3">{{ $colateral->telefono ?? 'No especificada' }}</p>
+                                    </div>
+
+                                    {{-- Relación --}}
+                                    <div class="col-md-6 form-group mb-2">
+                                        <label class="font-weight-bold">
+                                            <i class="fas fa-link"></i> Relación:
+                                        </label>
+                                        <p class="ml-3">
+                                            {{ $colateral->relacion }}
+                                        </p>
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <div class="card-footer text-muted small">
+                                <i class="fas fa-calendar"></i> 
+                                Registrado: {{ $colateral->created_at->format('d/m/Y H:i') }}
+                            </div>
+
+                        </div>
+                    </div>
+                @endforeach
+
+            </div>
+        </div>
+
+    @else
+        <div class="alert alert-warning text-center">
+            <i class="fas fa-exclamation-triangle fa-2x mb-2"></i>
+            <p class="mb-0">No hay colaterales registrados para este inversionista.</p>
+        </div>
+    @endif
+
+</div>
+
+
 
                         {{-- ===== TAB 2: ARCHIVOS RELACIONADOS ===== --}}
                         <div class="tab-pane fade" id="tab-archivos" role="tabpanel" aria-labelledby="tab-archivos-tab">
@@ -495,6 +600,13 @@
         opacity: 1;
     }
 }
+
+/* Estilos para la tabla de cuentas */
+.table-hover tbody tr:hover {
+    background-color: #f5f5f5;
+    cursor: default;
+}
+
 </style>
 @endpush
 

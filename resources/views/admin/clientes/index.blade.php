@@ -3,7 +3,7 @@
 {{-- Customize layout sections --}}
 
 @section('content_header')
-<h1>Lista de Clientes</h1>
+<h1>Lista de Empresarios</h1>
 @stop
 
 {{-- Content body: main page content --}}
@@ -15,7 +15,7 @@
         <div class="card card-outline card-primary">
 
         <div class="card-header">
-            <h3 class="card-title">Clientes registrados</h3>
+            <h3 class="card-title">Empresarios registrados</h3>
             <div class="card-tools">
                 <a href="{{ url('/admin/clientes/create') }}" class="btn btn-primary"> Crear nuevo</a> 
             </div>
@@ -27,6 +27,7 @@
        <thead>
         <tr class="thead-dark">
             <th>Nro</th>
+            <th>Código</th>
             <th>Nro Documento</th>
             <th>Nombres y Apellidos</th>
             <th>Email</th>
@@ -41,6 +42,7 @@
     @foreach ($clientes as $cliente)
         <tr>
             <td>{{ $contador++}} </td>
+            <td>{{ $cliente->codigo }} </td>
             <td>{{ $cliente->nro_documento }} </td>
             <td>{{ $cliente->nombre }} {{ $cliente->apellido }} </td>
             <td>{{ $cliente->email }} </td>
@@ -160,10 +162,10 @@ $(function () {
         pageLength: 5,
         language: {
             emptyTable: "No hay información",
-            info: "Mostrando _START_ a _END_ de _TOTAL_ clientes",
+            info: "Mostrando _START_ a _END_ de _TOTAL_ empresarios",
             infoEmpty: "Mostrando 0 a 0 de 0 usuarios",
-            infoFiltered: "(filtrado de _MAX_ clientes totales)",
-            lengthMenu: "Mostrar _MENU_ clientes",
+            infoFiltered: "(filtrado de _MAX_ empresarios totales)",
+            lengthMenu: "Mostrar _MENU_ empresarios",
             loadingRecords: "Cargando...",
             processing: "Procesando...",
             search: "Buscador:",

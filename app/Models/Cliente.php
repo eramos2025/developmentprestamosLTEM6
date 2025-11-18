@@ -14,6 +14,7 @@ class Cliente extends Model
 
     //FALTABA ESTO:
     protected $fillable = [
+        'codigo',  // Campo agregado para código automático
         'nro_documento',
         'nombre',
         'apellido',
@@ -37,6 +38,18 @@ class Cliente extends Model
     public function archivos()
     {
         return $this->hasMany(ArchivoCliente::class, 'cliente_id');
+    }
+
+    // Relación con Referencias
+    public function referencias()
+    {
+        return $this->hasMany(ClienteReferente::class, 'cliente_id');
+    }
+
+    // Relación con Prestamos
+    public function prestamos()
+    {
+        return $this->hasMany(Prestamo::class, 'cliente_id');
     }
 
     // Accessor para nombre completo

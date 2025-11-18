@@ -4,13 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\InversionistaArchivo;
 use App\Models\InversionistaCuenta;
+use App\Models\InversionistaColateral;
 use App\Models\Inversionista;
 use App\Http\Requests\StoreClienteRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage; 
 use Illuminate\Support\Facades\Log;
-
+use Illuminate\Http\RedirectResponse;
 
 class InversionistaController extends Controller
 {
@@ -62,7 +63,8 @@ class InversionistaController extends Controller
             'distrito' => 'nullable|string|max:100',
             
             // Información financiera
-            'nro_cuenta_principal' => 'nullable|string|min:10|max:20|regex:/^[0-9]+$/',
+            //'nro_cuenta_principal' => 'nullable|string|min:10|max:20|regex:/^[0-9]+$/',
+            'ocupacion' => 'nullable|string|max:255',
             'monto_inversion' => 'nullable|numeric|min:0',
             'comentarios' => 'nullable|string|max:500',
             
@@ -72,6 +74,8 @@ class InversionistaController extends Controller
             'archivos.*' => 'file|mimes:jpg,jpeg,png,pdf|max:5120',
             
             // Cuentas adicionales
+            "banco_nombre" => "nullable|array",
+            "banco_nombre.*" => "required_with:nro_cuenta.*|nullable|string|max:50",
             'nro_cuenta' => 'nullable|array|max:10',
             'nro_cuenta.*' => [
                 'nullable',
@@ -86,6 +90,19 @@ class InversionistaController extends Controller
                     }
                 },
             ],
+
+            // Colaterales
+            'colateral_nombres' => 'nullable|array|max:10',
+            'colateral_nombres.*' => 'nullable|string|max:100',
+            'colateral_apellidos' => 'nullable|array|max:10',
+            'colateral_apellidos.*' => 'nullable|string|max:100',
+            'colateral_email' => 'nullable|array|max:10',
+            'colateral_email.*' => 'nullable|email|max:150',
+            'colateral_telefono' => 'nullable|array|max:10',
+            'colateral_telefono.*' => 'nullable|string|max:15',
+            'colateral_relacion' => 'nullable|array|max:10',
+            'colateral_relacion.*' => 'nullable|string|max:50',
+
         ], [
             // ✅ UN SOLO ARRAY con TODOS los mensajes personalizados
             
@@ -106,6 +123,15 @@ class InversionistaController extends Controller
             'foto.mimes' => 'La foto debe ser JPG, JPEG o PNG.',
             'foto.max' => 'La foto no puede superar los 2MB.',
             'nro_cuenta_principal.regex' => 'La cuenta principal solo debe contener números.',
+
+            // Mensajes para colaterales
+            'colateral_nombres.*.max' => 'El nombre del colateral no puede superar los 100 caracteres.',
+            'colateral_apellidos.*.max' => 'El apellido del colateral no puede superar los 100 caracteres.',
+            'colateral_email.*.email' => 'El email del colateral debe ser válido.',
+            'colateral_email.*.max' => 'El email del colateral no puede superar los 150 caracteres.',
+            'colateral_telefono.*.max' => 'El teléfono del colateral no puede superar los 15 caracteres.',
+            'colateral_relacion.*.max' => 'La relación del colateral no puede superar los 50 caracteres.',
+
         ]);
 
 
@@ -131,13 +157,25 @@ class InversionistaController extends Controller
             $inversionista->provincia = $request->provincia;
             $inversionista->distrito = $request->distrito;
 
-            $inversionista->nro_cuenta_principal = $request->nro_cuenta_principal;
+            $inversionista->ocupacion = $request->ocupacion;
+            //$inversionista->nro_cuenta_principal = $request->nro_cuenta_principal;            
             $inversionista->monto_inversion = $request->monto_inversion;
 
             $inversionista->comentarios = $request->comentarios;
 
             // Guardar inversionista
             $inversionista->save();
+
+            // AHORA generar el código con el ID
+            $anio = date('Y');
+            $mes = str_pad(date('m'), 2, '0', STR_PAD_LEFT);
+            
+            // Formato: AAAAMMID (con padding de 3 dígitos para el ID)
+            $inversionista->codigo = sprintf('%s%s%03d', $anio, $mes, $inversionista->id);
+            
+            // Guardar de nuevo para actualizar el código
+            $inversionista->save();
+
 
             Log::info('📝 Inversionista creado', [
                 'inversionista_id' => $inversionista->id,
@@ -146,7 +184,29 @@ class InversionistaController extends Controller
 
 
         // Guardar cuentas adicionales
-        $cuentasAddGuardados = 0;
+        $cuentasGuardadas = 0;
+        // 3. GUARDAR CUENTAS BANCARIAS
+        if ($request->has('nro_cuenta') && is_array($request->nro_cuenta)) {
+            foreach ($request->nro_cuenta as $index => $numeroCuenta) {
+                if (!empty($numeroCuenta) && !empty($request->banco_nombre[$index])) {
+                    InversionistaCuenta::create([
+                        'inversionista_id' => $inversionista->id,
+                        'nro_cuenta' => $numeroCuenta,
+                        'banco_nombre' => strtoupper(trim($request->banco_nombre[$index])),
+                    ]);
+
+                $cuentasGuardadas++;
+
+                Log::info('📎 Cuenta Adicional Guardada', [
+                    'inversionista_id' => $inversionista->id,
+                    'nro_cuenta' => trim($numeroCuenta),
+                ]);
+
+                }
+            }
+        }
+      /*
+       $cuentasAddGuardados = 0;
 
         if ($request->filled('nro_cuenta')) {
             $cuentasAdicionales = array_filter($request->nro_cuenta, function($cuenta) {
@@ -166,6 +226,32 @@ class InversionistaController extends Controller
                     'nro_cuenta' => trim($cuenta),
                 ]);
 
+            }
+        }*/
+
+        // ✅ GUARDAR COLATERALES
+        $colateralesGuardados = 0;
+        if ($request->has('colateral_nombres') && is_array($request->colateral_nombres)) {
+            foreach ($request->colateral_nombres as $index => $nombres) {
+                // Solo guardar si al menos tiene nombres y relación
+                if (!empty($nombres) && !empty($request->colateral_relacion[$index])) {
+                    InversionistaColateral::create([
+                        'inversionista_id' => $inversionista->id,
+                        'nombres' => trim($nombres),
+                        'apellidos' => !empty($request->colateral_apellidos[$index]) ? trim($request->colateral_apellidos[$index]) : null,
+                        'email' => !empty($request->colateral_email[$index]) ? trim($request->colateral_email[$index]) : null,
+                        'telefono' => !empty($request->colateral_telefono[$index]) ? trim($request->colateral_telefono[$index]) : null,
+                        'relacion' => trim($request->colateral_relacion[$index]),
+                    ]);
+
+                    $colateralesGuardados++;
+
+                    Log::info('👥 Colateral guardado', [
+                        'inversionista_id' => $inversionista->id,
+                        'nombres' => $nombres,
+                        'relacion' => $request->colateral_relacion[$index],
+                    ]);
+                }
             }
         }
 
@@ -209,6 +295,15 @@ class InversionistaController extends Controller
 
         // Mensaje de éxito
         $mensaje = 'Inversionista guardado correctamente.';
+
+        if ($cuentasGuardadas > 0) {
+            $mensaje .= " Se guardaron {$cuentasGuardadas} cuenta(s) bancaria(s).";
+        }
+
+        if ($colateralesGuardados > 0) {
+            $mensaje .= " Se guardaron {$colateralesGuardados} colateral(es).";
+        }
+
         if ($archivosGuardados > 0) {
             $mensaje .= " Se guardaron {$archivosGuardados} archivo(s).";
         }
@@ -242,7 +337,7 @@ class InversionistaController extends Controller
     public function show($id)
     {
         // Cargar inversionista con sus cuentas / archivos relacionados
-        $inversionista = Inversionista::with(['cuentas', 'archivos'])->findOrFail($id);
+        $inversionista = Inversionista::with(['cuentas', 'archivos', 'colaterales'])->findOrFail($id);
        
         return view('admin.inversionistas.show', compact('inversionista'));
 
@@ -254,7 +349,7 @@ class InversionistaController extends Controller
     public function edit($id)
     {
         // Cargar inversionista con sus cuentas / archivos relacionados
-        $inversionista = Inversionista::with(['cuentas', 'archivos'])->findOrFail($id);
+        $inversionista = Inversionista::with(['cuentas', 'archivos', 'colaterales'])->findOrFail($id);
         return view('admin.inversionistas.edit', compact('inversionista'));
 
     }
@@ -262,6 +357,7 @@ class InversionistaController extends Controller
     /**
      * Update the specified resource in storage.
      */
+
     public function update(Request $request, $id)
 {
     $inversionista = Inversionista::findOrFail($id);
@@ -286,7 +382,8 @@ class InversionistaController extends Controller
         'distrito' => 'nullable|string|max:100',
         
         // Información financiera
-        'nro_cuenta_principal' => 'nullable|string|min:10|max:20|regex:/^[0-9]+$/',
+        //'nro_cuenta_principal' => 'nullable|string|min:10|max:20|regex:/^[0-9]+$/',
+        'ocupacion' => 'nullable|string|max:255',
         'monto_inversion' => 'nullable|numeric|min:0',
         'comentarios' => 'nullable|string|max:500',
         
@@ -295,6 +392,8 @@ class InversionistaController extends Controller
         'archivos.*' => 'file|mimes:jpg,jpeg,png,pdf|max:5120',
         
         // Cuentas adicionales
+        'banco_nombre' => 'nullable|array',
+        'banco_nombre.*' => 'required_with:nro_cuenta.*|nullable|string|max:50',
         'nro_cuenta' => 'nullable|array|max:10',
         'nro_cuenta.*' => [
             'nullable',
@@ -310,6 +409,33 @@ class InversionistaController extends Controller
             },
         ],
         
+            // Colaterales existentes
+            'colaterales_existentes_id' => 'nullable|array',
+            'colaterales_existentes_id.*' => 'integer|exists:inversionista_colaterales,id',
+            'colaterales_existentes_nombres' => 'nullable|array',
+            'colaterales_existentes_nombres.*' => 'nullable|string|max:100',
+            'colaterales_existentes_apellidos' => 'nullable|array',
+            'colaterales_existentes_apellidos.*' => 'nullable|string|max:100',
+            'colaterales_existentes_email' => 'nullable|array',
+            'colaterales_existentes_email.*' => 'nullable|email|max:150',
+            'colaterales_existentes_telefono' => 'nullable|array',
+            'colaterales_existentes_telefono.*' => 'nullable|string|max:15',
+            'colaterales_existentes_relacion' => 'nullable|array',
+            'colaterales_existentes_relacion.*' => 'nullable|string|max:50',
+            'colaterales_eliminar' => 'nullable|array',
+            'colaterales_eliminar.*' => 'integer|exists:inversionista_colaterales,id',
+            // Nuevos colaterales
+            'colateral_nombres' => 'nullable|array|max:10',
+            'colateral_nombres.*' => 'nullable|string|max:100',
+            'colateral_apellidos' => 'nullable|array|max:10',
+            'colateral_apellidos.*' => 'nullable|string|max:100',
+            'colateral_email' => 'nullable|array|max:10',
+            'colateral_email.*' => 'nullable|email|max:150',
+            'colateral_telefono' => 'nullable|array|max:10',
+            'colateral_telefono.*' => 'nullable|string|max:15',
+            'colateral_relacion' => 'nullable|array|max:10',
+            'colateral_relacion.*' => 'nullable|string|max:50',
+
         // IDs de cuentas existentes a eliminar
         'cuentas_eliminar' => 'nullable|array',
         'cuentas_eliminar.*' => 'integer|exists:inversionista_cuentas,id',
@@ -343,7 +469,8 @@ class InversionistaController extends Controller
             'departamento' => $request->departamento,
             'provincia' => $request->provincia,
             'distrito' => $request->distrito,
-            'nro_cuenta_principal' => $request->nro_cuenta_principal,
+            //'nro_cuenta_principal' => $request->nro_cuenta_principal,
+            'ocupacion' => $request->ocupacion,
             'monto_inversion' => $request->monto_inversion,
             'comentarios' => $request->comentarios,
         ]);
@@ -352,6 +479,39 @@ class InversionistaController extends Controller
             'inversionista_id' => $inversionista->id,
             'nombre' => $inversionista->nombre_completo,
         ]);
+
+        // ============================================================
+        // Actualizar cuentas existentes editadas
+        $cuentasActualizadas = 0;
+        if ($request->has('cuentas_existentes_id') && is_array($request->cuentas_existentes_id)) {
+            foreach ($request->cuentas_existentes_id as $index => $cuentaId) {
+                // Verificar que la cuenta pertenece al inversionista
+                $cuenta = InversionistaCuenta::where('id', $cuentaId)
+                    ->where('inversionista_id', $inversionista->id)
+                    ->first();
+                
+                if ($cuenta && isset($request->cuentas_existentes_numero[$index]) && isset($request->cuentas_existentes_banco[$index])) {
+                    $numeroCuenta = trim($request->cuentas_existentes_numero[$index]);
+                    $nombreBanco = strtoupper(trim($request->cuentas_existentes_banco[$index]));
+                    
+                    // Solo actualizar si hay datos
+                    if (!empty($numeroCuenta) && !empty($nombreBanco)) {
+                        $cuenta->update([
+                            'nro_cuenta' => $numeroCuenta,
+                            'banco_nombre' => $nombreBanco,
+                        ]);
+                        
+                        $cuentasActualizadas++;
+                        
+                        Log::info('✏️ Cuenta actualizada', [
+                            'cuenta_id' => $cuentaId,
+                            'banco' => $nombreBanco,
+                            'numero' => $numeroCuenta,
+                        ]);
+                    }
+                }
+            }
+        }
 
         // Eliminar cuentas marcadas para eliminación
         if ($request->filled('cuentas_eliminar')) {
@@ -366,33 +526,99 @@ class InversionistaController extends Controller
 
         // Agregar nuevas cuentas adicionales
         $cuentasNuevas = 0;
-        if ($request->filled('nro_cuenta')) {
-            $cuentasAdicionales = array_filter($request->nro_cuenta, function($cuenta) {
-                return !empty(trim($cuenta));
-            });
-
-            foreach ($cuentasAdicionales as $cuenta) {
-                // Verificar que no exista ya
-                $existe = InversionistaCuenta::where('inversionista_id', $inversionista->id)
-                    ->where('nro_cuenta', trim($cuenta))
-                    ->exists();
-                    
-                if (!$existe) {
-                    InversionistaCuenta::create([
-                        'inversionista_id' => $inversionista->id,
-                        'nro_cuenta' => trim($cuenta),
-                    ]);
-                    $cuentasNuevas++;
+        if ($request->has('nro_cuenta') && is_array($request->nro_cuenta)) {
+            foreach ($request->nro_cuenta as $index => $numeroCuenta) {
+                if (!empty($numeroCuenta) && !empty($request->banco_nombre[$index])) {
+                    // Verificar que no exista ya
+                    $existe = InversionistaCuenta::where('inversionista_id', $inversionista->id)
+                        ->where('nro_cuenta', trim($numeroCuenta))
+                        ->exists();
+                        
+                    if (!$existe) {
+                        InversionistaCuenta::create([
+                            'inversionista_id' => $inversionista->id,
+                            'nro_cuenta' => trim($numeroCuenta),
+                            'banco_nombre' => strtoupper(trim($request->banco_nombre[$index])),
+                        ]);
+                        $cuentasNuevas++;
+                        
+                        Log::info('➕ Nueva cuenta agregada', [
+                            'inversionista_id' => $inversionista->id,
+                            'banco' => $request->banco_nombre[$index],
+                            'nro_cuenta' => trim($numeroCuenta),
+                        ]);
+                    }
                 }
             }
             
             if ($cuentasNuevas > 0) {
-                Log::info('➕ Nuevas cuentas agregadas', [
+                Log::info('➕ Total nuevas cuentas agregadas', [
                     'cantidad' => $cuentasNuevas,
                 ]);
             }
         }
 
+
+  // ✅ ACTUALIZAR COLATERALES EXISTENTES
+            $colateralesActualizados = 0;
+            if ($request->filled('colaterales_existentes_id')) {
+                foreach ($request->colaterales_existentes_id as $index => $colateralId) {
+                    $colateral = InversionistaColateral::where('id', $colateralId)
+                        ->where('inversionista_id', $inversionista->id)->first();
+                    if ($colateral) {
+                        $nombres = isset($request->colaterales_existentes_nombres[$index]) ? 
+                            trim($request->colaterales_existentes_nombres[$index]) : '';
+                        $relacion = isset($request->colaterales_existentes_relacion[$index]) ? 
+                            trim($request->colaterales_existentes_relacion[$index]) : '';
+                        if (!empty($nombres) && !empty($relacion)) {
+                            $colateral->update([
+                                'nombres' => $nombres,
+                                'apellidos' => isset($request->colaterales_existentes_apellidos[$index]) ? 
+                                    trim($request->colaterales_existentes_apellidos[$index]) : null,
+                                'email' => isset($request->colaterales_existentes_email[$index]) ? 
+                                    trim($request->colaterales_existentes_email[$index]) : null,
+                                'telefono' => isset($request->colaterales_existentes_telefono[$index]) ? 
+                                    trim($request->colaterales_existentes_telefono[$index]) : null,
+                                'relacion' => $relacion,
+                            ]);
+                            $colateralesActualizados++;
+                            Log::info('✏️ Colateral actualizado', ['colateral_id' => $colateralId, 'nombres' => $nombres]);
+                        }
+                    }
+                }
+            }
+
+            // ✅ ELIMINAR COLATERALES
+            if ($request->filled('colaterales_eliminar')) {
+                InversionistaColateral::whereIn('id', $request->colaterales_eliminar)
+                    ->where('inversionista_id', $inversionista->id)->delete();
+                Log::info('🗑️ Colaterales eliminados', ['cantidad' => count($request->colaterales_eliminar)]);
+            }
+
+            // ✅ AGREGAR NUEVOS COLATERALES
+            $colateralesNuevos = 0;
+            if ($request->has('colateral_nombres') && is_array($request->colateral_nombres)) {
+                foreach ($request->colateral_nombres as $index => $nombres) {
+                    if (!empty($nombres) && !empty($request->colateral_relacion[$index])) {
+                        InversionistaColateral::create([
+                            'inversionista_id' => $inversionista->id,
+                            'nombres' => trim($nombres),
+                            'apellidos' => !empty($request->colateral_apellidos[$index]) ? 
+                                trim($request->colateral_apellidos[$index]) : null,
+                            'email' => !empty($request->colateral_email[$index]) ? 
+                                trim($request->colateral_email[$index]) : null,
+                            'telefono' => !empty($request->colateral_telefono[$index]) ? 
+                                trim($request->colateral_telefono[$index]) : null,
+                            'relacion' => trim($request->colateral_relacion[$index]),
+                        ]);
+                        $colateralesNuevos++;
+                        Log::info('➕ Nuevo colateral agregado', ['inversionista_id' => $inversionista->id, 'nombres' => $nombres]);
+                    }
+                }
+            }        
+
+
+        // ============================================================
         // Eliminar archivos marcados
         if ($request->filled('archivos_eliminar')) {
             $archivosEliminar = InversionistaArchivo::whereIn('id', $request->archivos_eliminar)
@@ -447,6 +673,9 @@ class InversionistaController extends Controller
         DB::commit();
 
         $mensaje = 'Inversionista actualizado correctamente.';
+        if ($cuentasActualizadas > 0) {
+            $mensaje .= " Se actualizaron {$cuentasActualizadas} cuenta(s).";
+        }
         if ($cuentasNuevas > 0) {
             $mensaje .= " Se agregaron {$cuentasNuevas} cuenta(s).";
         }
@@ -525,3 +754,4 @@ class InversionistaController extends Controller
     }
 
 }
+

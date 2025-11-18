@@ -15,7 +15,7 @@
 
         <div class="col-lg-3 col-6">
             <!-- small box -->
-            <div class="small-box bg-info">
+            <div class="small-box bg-light">
               <div class="inner">
                 <h3>{{$total_usuarios}}</h3>
                 <p>Usuarios Registrados</p>
@@ -29,7 +29,7 @@
 
         <div class="col-lg-3 col-6">
             <!-- small box -->
-            <div class="small-box bg-primary">
+            <div class="small-box bg-info">
               <div class="inner">
                 <h3>{{$total_clientes}}</h3>
                 <p>Clientes Registrados</p>
@@ -41,6 +41,34 @@
             </div>
         </div>
  
+        <div class="col-lg-3 col-6">
+            <!-- small box -->
+            <div class="small-box bg-primary">
+              <div class="inner">
+                <h3>{{$total_inversionistas}}</h3>
+                <p>Inversionitas Registrados</p>
+              </div>
+              <div class="icon">
+                <i class="ion ion-bag"></i>
+              </div>
+              <a href="{{ url('/admin/inversionistas') }}" class="small-box-footer">Más info <i class="fas fa-arrow-circle-right"></i></a>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-6">
+            <!-- small box -->
+            <div class="small-box bg-teal">
+              <div class="inner">
+                <h3>{{$total_prestamos}}</h3>
+                <p>Prestamos Registrados</p>
+              </div>
+              <div class="icon">
+                <i class="ion ion-bag"></i>
+              </div>
+              <a href="{{ url('/admin/prestamos') }}" class="small-box-footer">Más info <i class="fas fa-arrow-circle-right"></i></a>
+            </div>
+        </div>
+
 </div>
 
 @stop

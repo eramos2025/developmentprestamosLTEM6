@@ -14,6 +14,9 @@ return new class extends Migration
         Schema::create('inversionistas', function (Blueprint $table) {
             $table->id();
 
+            // ✅ CÓDIGO AUTOMÁTICO - Se generará mediante trigger
+            $table->string('codigo', 20)->unique()->nullable();
+
             $table->string('nro_documento',20)->unique();
             $table->string('nombre',200);
             $table->string('apellido',200);
@@ -27,8 +30,8 @@ return new class extends Migration
             $table->string('provincia',100)->nullable();    // x configurar el seeder
             $table->string('distrito',100)->nullable();     // x configurar el seeder
             //$table->string('codigo_postal',10)->nullable(); // x configurar el seeder
-            $table->string('nro_cuenta_principal',20)->nullable();    // x configurar
-            //$table->text('ocupacion')->nullable();                  // x configurar el seeder
+            //$table->string('nro_cuenta_principal',20)->nullable();    // x configurar
+            $table->string('ocupacion')->nullable();            // x configurar el seeder
             $table->decimal('monto_inversion',10,2)->nullable(); // x configurar
             $table->text('comentarios')->nullable();                // x configurar
             $table->text('foto')->nullable();                   

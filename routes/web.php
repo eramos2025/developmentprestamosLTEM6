@@ -139,3 +139,37 @@ Route::put('/admin/inversionistas/{id}',
 // Eliminar
 Route::delete('/admin/inversionistas/{id}', 
            [App\Http\Controllers\InversionistaController::class, 'destroy'])->name('admin.inversionistas.destroy')->middleware('auth');
+
+
+//=========================================================================================
+// RUTAS MODULO :: Prestamos ::
+Route::get('/admin/prestamos', 
+           [App\Http\Controllers\PrestamoController::class, 'index'])->name('admin.prestamos.index')->middleware('auth');
+// CRUD Configuraciones Prestamo
+// Crear
+Route::get('/admin/prestamos/create', 
+           [App\Http\Controllers\PrestamoController::class, 'create'])->name('admin.prestamos.create')->middleware('auth');
+Route::post('/admin/prestamos/create', 
+           [App\Http\Controllers\PrestamoController::class, 'store'])->name('admin.prestamos.store')->middleware('auth');
+//Para el Ajax           
+Route::get('/admin/prestamos/clientes/{id}',  
+           [App\Http\Controllers\PrestamoController::class, 'obtenerClienete'])->name('admin.prestamos.clientes.obtenerClienete')->middleware('auth');
+
+Route::get('/admin/prestamos/inversionistas/{id}',  
+           [App\Http\Controllers\PrestamoController::class, 'obtenerInversionista'])->name('admin.prestamos.inversionistas.obtenerInversionista')->middleware('auth');
+
+Route::post('/admin/prestamos/calcular', 
+           [App\Http\Controllers\PrestamoController::class, 'calcularPrestamo'])->name('admin.prestamos.calcular')->middleware('auth');
+
+
+// Leer
+Route::get('/admin/prestamos/{id}', 
+           [App\Http\Controllers\PrestamoController::class, 'show'])->name('admin.prestamos.show')->middleware('auth');
+// Actualiza
+Route::get('/admin/prestamos/{id}/edit', 
+           [App\Http\Controllers\PrestamoController::class, 'edit'])->name('admin.prestamos.edit')->middleware('auth');
+Route::put('/admin/prestamos/{id}', 
+           [App\Http\Controllers\PrestamoController::class, 'update'])->name('admin.prestamos.update')->middleware('auth');
+// Eliminar
+Route::delete('/admin/prestamos/{id}', 
+           [App\Http\Controllers\PrestamoController::class, 'destroy'])->name('admin.prestamos.destroy')->middleware('auth');

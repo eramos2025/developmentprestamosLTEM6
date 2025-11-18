@@ -1,7 +1,7 @@
 @extends('adminlte::page')
 
 @section('content_header')
-    <h4>Cliente | Datos Registrados</h4>
+    <h4>Empresario | Datos Registrados</h4>
 @stop
 
 @section('content')
@@ -9,7 +9,7 @@
     <div class="col-md-10 offset-md-1">
         <div class="card card-outline card-info">
             <div class="card-header">
-                <h3 class="card-title">Cliente Registrado</h3>
+                <h3 class="card-title">Empresario Registrado</h3>
             </div>
 
                 <div class="card-body">
@@ -20,6 +20,13 @@
                                 <i class="fas fa-users-cog"></i> Datos Generales
                             </a>
                         </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" id="tab-referencias-tab" data-toggle="tab" href="#tab-referencias" role="tab">
+                                <i class="fas fa-user-friends"></i> Datos de Referentes ({{ $cliente->referencias->count() }})
+                            </a>
+                        </li>
+
                         <li class="nav-item">
                             <a class="nav-link" id="tab-archivos-tab" data-toggle="tab" href="#tab-archivos" role="tab" aria-controls="tab-archivos" aria-selected="false">
                                 <i class="fas fa-cloud-upload-alt"></i> Archivos Relacionados
@@ -263,6 +270,68 @@
 
                         </div>
 
+
+{{-- ===== TAB 2: REFERENCIAS ===== --}}
+<div class="tab-pane fade" id="tab-referencias" role="tabpanel" aria-labelledby="tab-referencias-tab">
+    
+    @if($cliente->referencias->count() > 0)
+        {{-- Cada referencia ocupa ancho completo pero info en 2 columnas --}}
+        @foreach($cliente->referencias as $index => $referencia)
+            <div class="mb-3">
+                <div class="card border-left-primary shadow">
+                    <div class="card-header bg-light">
+                        <strong>
+                            <i class="fas fa-user"></i> Referencia #{{ $index + 1 }}
+                        </strong>
+                    </div>
+                    <div class="card-body">
+                        {{-- ✅ Información en 2 COLUMNAS --}}
+                        <div class="row">
+                            {{-- COLUMNA 1 --}}
+                            <div class="col-md-6">
+                                <p class="mb-3">
+                                    <strong><i class="fas fa-user text-primary"></i> Nombre:</strong><br>
+                                    {{ $referencia->nombres }} {{ $referencia->apellidos ?? 'No especificada' }}
+                                </p>
+                                <p class="mb-0">
+                                    <strong><i class="fas fa-envelope text-primary"></i> Email:</strong><br>
+                                    @if($referencia->email)
+                                        <a href="mailto:{{ $referencia->email }}">{{ $referencia->email }}</a>
+                                    @else
+                                        <span class="text-muted">No especificada</span>
+                                    @endif
+                                </p>
+                            </div>
+                            
+                            {{-- COLUMNA 2 --}}
+                            <div class="col-md-6">
+                                <p class="mb-3">
+                                    <strong><i class="fas fa-phone text-primary"></i> Teléfono:</strong><br>
+                                    @if($referencia->telefono)
+                                        <a href="tel:{{ $referencia->telefono }}">{{ $referencia->telefono }}</a>
+                                    @else
+                                        <span class="text-muted">No especificada</span>
+                                    @endif
+                                </p>
+                                <p class="mb-0">
+                                    <strong><i class="fas fa-handshake text-primary"></i> Relación:</strong><br>
+                                        {{ $referencia->relacion ?? 'No especificada' }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @endforeach
+    @else
+        <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle"></i> No hay referencias registradas para este cliente.
+        </div>
+    @endif
+</div>
+
+
+
                         {{-- ===== TAB 2: ARCHIVOS RELACIONADOS ===== --}}
                         <div class="tab-pane fade" id="tab-archivos" role="tabpanel" aria-labelledby="tab-archivos-tab">
                             <div class="form-group">
@@ -307,9 +376,6 @@
                                 <p class="mb-1 text-truncate" style="font-size: 0.75rem;" title="{{ $archivo->nombre }}">
                                     <i class="fas fa-file-alt text-muted"></i> 
                                     <strong>{{ $archivo->nombre }}</strong>
-                                </p>
-                                <p class="mb-0 text-muted" style="font-size: 0.7rem;">
-                                    <i class="fas fa-hdd"></i> {{ $archivo->tamanio }}
                                 </p>
                                 <p class="mb-0 text-muted" style="font-size: 0.7rem;">
                                     <i class="fas fa-calendar"></i> {{ $archivo->created_at->format('d/m/Y') }}
@@ -373,6 +439,10 @@
 
 @push('css')
 <style>
+
+.border-left-primary {
+    border-left: 4px solid #007bff !important;
+}
 .card {
     transition: transform 0.2s, box-shadow 0.2s;
 }

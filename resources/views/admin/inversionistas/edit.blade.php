@@ -33,6 +33,12 @@
                         </li>
 
                         <li class="nav-item">
+                            <a class="nav-link" id="tab-colaterales-tab" data-toggle="tab" href="#tab-colaterales" role="tab" aria-controls="tab-colaterales" aria-selected="false">
+                                <i class="fas fa-user-friends"></i> Colaterales
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
                             <a class="nav-link" id="tab-archivos-tab" data-toggle="tab" href="#tab-archivos" role="tab" aria-controls="tab-archivos" aria-selected="false">
                                 <i class="fas fa-cloud-upload-alt"></i> Archivos Relacionados
                             </a>
@@ -242,18 +248,18 @@
 <div class="row">
 
 
-    {{-- Número de Cuenta Principal --}}
+     {{-- Ocupación / Profesión --}}
     <div class="col-md-6">
         <div class="form-group">
-            <label for="nro_cuenta_principal">Número de Cuenta Principal</label><b> (*)</b>
+            <label for="ocupacion">Ocupación / Profesión</label><b> (*)</b>
             <div class="input-group mb-3">
                 <div class="input-group-prepend">
                     <span class="input-group-text"><i class="fas fa-file-invoice-dollar"></i></span>
                 </div>
-                <input type="text" id="nro_cuenta_principal" name="nro_cuenta_principal"  class="form-control" value="{{ $inversionista->nro_cuenta_principal }}"
-                       placeholder="Ingresa tu Número de Cuenta Principal" >
+                <input type="text" id="ocupacion" name="ocupacion"  class="form-control" value="{{ $inversionista->ocupacion }}"
+                       placeholder="Ingrese Ocupación / Profesión" >
             </div>
-            @error('nro_cuenta_principal')
+            @error('ocupacion')
                 <small class="text-danger">{{ $message }}</small>
             @enderror
         </div>
@@ -297,70 +303,114 @@
 
                         </div>
 
-                        {{-- ===== TAB 3: INFORMACIÓN FINANCIERA ===== --}}
+                        {{-- ===== TAB 2: INFORMACIÓN FINANCIERA ===== --}}
                         <div class="tab-pane fade" id="tab-financiera" role="tabpanel" aria-labelledby="tab-financiera-tab">
 
                             {{-- ========== CUENTAS EXISTENTES ========== --}}
                             @if($inversionista->cuentas->count() > 0)
-                            <div class="card card-danger mb-4">
+                            <div class="card card-warning mb-4">
                                 <div class="card-header">
                                     <h3 class="card-title">
-                                        <i class="fas fa-list"></i> Cuentas Registradas
+                                        <i class="fas fa-edit"></i> Cuentas Bancarias Registradas - Editar
                                     </h3>
                                     <span class="badge badge-light float-right">{{ $inversionista->cuentas->count() }}</span>
                                 </div>
-                                <div class="card-body p-0">
-                                    <table class="table table-sm table-striped">
-                                        <thead>
-                                            <tr>
-                                                <th width="50">#</th>
-                                                <th><i class="fas fa-credit-card"></i> Número de Cuenta</th>
-                                                <th width="120" class="text-center">
-                                                    <i class="fas fa-trash"></i> Eliminar
-                                                </th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            @foreach($inversionista->cuentas as $index => $cuenta)
-                                            <tr id="cuenta-row-{{ $cuenta->id }}">
-                                                <td>{{ $index + 1 }}</td>
-                                                <td>
-                                                    <code>{{ $cuenta->nro_cuenta }}</code>
-                                                    <br>
-                                                    <small class="text-muted">
-                                                        <i class="far fa-clock"></i> 
-                                                        {{ $cuenta->created_at->format('d/m/Y') }}
-                                                    </small>
-                                                </td>
-                                                <td class="text-center">
+                                <div class="card-body">
+                                    @foreach($inversionista->cuentas as $index => $cuenta)
+                                    <div class="cuenta-existente mb-4" id="cuenta-existente-{{ $cuenta->id }}">
+                                        <div class="card">
+                                            <div class="card-header bg-light">
+                                                <h5 class="mb-0 d-flex justify-content-between align-items-center">
+                                                    <span>
+                                                        <i class="fas fa-credit-card"></i> Cuenta #{{ $index + 1 }}
+                                                        <small class="text-muted ml-2">
+                                                            <i class="far fa-clock"></i> 
+                                                            {{ $cuenta->created_at->format('d/m/Y') }}
+                                                        </small>
+                                                    </span>
                                                     <div class="custom-control custom-checkbox">
                                                         <input type="checkbox" 
                                                                class="custom-control-input cuenta-eliminar-check" 
                                                                name="cuentas_eliminar[]" 
                                                                value="{{ $cuenta->id }}" 
                                                                id="eliminar_cuenta_{{ $cuenta->id }}"
-                                                               onchange="marcarFilaEliminacion(this, 'cuenta-row-{{ $cuenta->id }}')">
-                                                        <label class="custom-control-label text-danger" 
+                                                               onchange="marcarCuentaEliminacion(this, 'cuenta-existente-{{ $cuenta->id }}')">
+                                                        <label class="custom-control-label text-danger" style="font-size:16px;"
                                                                for="eliminar_cuenta_{{ $cuenta->id }}">
-                                                            <small>Marcar</small>
+                                                            <i class="fas fa-trash"></i> Eliminar
                                                         </label>
                                                     </div>
-                                                </td>
-                                            </tr>
-                                            @endforeach
-                                        </tbody>
-                                    </table>
+                                                </h5>
+                                            </div>
+                                            <div class="card-body">
+                                                <div class="row">
+                                                    {{-- Campo oculto para el ID de la cuenta --}}
+                                                    <input type="hidden" name="cuentas_existentes_id[]" value="{{ $cuenta->id }}">
+                                                    
+                                                    {{-- Banco --}}
+                                                    <div class="col-md-3">
+                                                        <label>Banco <b>(*)</b></label>
+                                                        <div class="input-group">
+                                                            <div class="input-group-prepend">
+                                                                <span class="input-group-text"><i class="fas fa-university"></i></span>
+                                                            </div>
+                                                            <input type="text" 
+                                                                   name="cuentas_existentes_banco[]" 
+                                                                   class="form-control banco-nombre-input-existente"
+                                                                   placeholder="BCP, INTERBANK..."
+                                                                   maxlength="50"
+                                                                   value="{{ $cuenta->banco_nombre }}"
+                                                                   style="text-transform: uppercase;">
+                                                        </div>
+                                                    </div>
+
+                                                    {{-- Número de Cuenta --}}
+                                                    <div class="col-md-9">
+                                                        <label>Número de Cuenta / CCI <b>(*)</b></label>
+                                                        <div class="input-group">
+                                                            <div class="input-group-prepend">
+                                                                <span class="input-group-text"><i class="fas fa-file-invoice-dollar"></i></span>
+                                                            </div>
+                                                            <input type="text" 
+                                                                   name="cuentas_existentes_numero[]" 
+                                                                   class="form-control nro-cuenta-input-existente"
+                                                                   placeholder="Ej: 1234567890123456 o CCI (20 dígitos)"
+                                                                   maxlength="25"
+                                                                   value="{{ $cuenta->nro_cuenta }}"
+                                                                   data-cuenta-id="{{ $cuenta->id }}"
+                                                                   oninput="validarYDetectarBancoExistente(this)">
+                                                            <div class="input-group-append">
+                                                                <button type="button" 
+                                                                        class="btn btn-info btn-identificar" 
+                                                                        onclick="identificarBancoPorCCIExistente(this)"
+                                                                        title="Identificar banco por CCI">
+                                                                    <i class="fas fa-search"></i> Identificar Banco
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                {{-- Mensaje de banco detectado --}}
+                                                <div class="banco-info-detected-existente alert alert-success mt-3" style="display: none;">
+                                                    <i class="fas fa-check-circle"></i> 
+                                                    <strong>Banco detectado:</strong> <span class="banco-nombre-detectado-existente"></span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    @endforeach
                                 </div>
                                 <div class="card-footer">
                                     <small class="text-muted">
                                         <i class="fas fa-info-circle"></i> 
-                                        Marca las cuentas que deseas eliminar y guarda los cambios
+                                        Puedes editar los datos de las cuentas o marcarlas para eliminar
                                     </small>
                                 </div>
                             </div>
                             @else
                             <div class="alert alert-info">
-                                <i class="fas fa-info-circle"></i> No hay cuentas adicionales registradas
+                                <i class="fas fa-info-circle"></i> No hay cuentas bancarias registradas
                             </div>
                             @endif
 
@@ -368,46 +418,194 @@
                             <div class="card card-success">
                                 <div class="card-header">
                                     <h3 class="card-title">
-                                        <i class="fas fa-plus-circle"></i> Agregar Nuevas Cuentas
+                                        <i class="fas fa-plus-circle"></i> Agregar Nuevas Cuentas Bancarias
                                     </h3>
                                 </div>
                                 <div class="card-body">
-                                    <div id="cuentas-container">
-                                        <div class="form-group cuenta-item">
-                                            <label>Nueva Cuenta Adicional #1</label>
-                                            <div class="input-group mb-3">
-                                                <div class="input-group-prepend">
-                                                    <span class="input-group-text"><i class="fas fa-university"></i></span>
-                                                </div>
-                                                <input type="text" 
-                                                       name="nro_cuenta[]" 
-                                                       class="form-control"
-                                                       placeholder="Ej: 1234567890123456"
-                                                       maxlength="20"
-                                                       oninput="this.value = this.value.replace(/\D/g, '')">
-                                                <div class="input-group-append">
-                                                    <button type="button" class="btn btn-danger" onclick="eliminarCuenta(this)" title="Quitar este campo">
-                                                        <i class="fas fa-times"></i>
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
+                                    <div id="cuentas-container"></div>
 
                                     <button type="button" class="btn btn-primary btn-sm" onclick="agregarCuenta()">
-                                        <i class="fas fa-plus"></i> Agregar otra cuenta
+                                        <i class="fas fa-plus"></i> Agregar cuenta adicional
                                     </button>
-                                </div>
-                                <div class="card-footer">
-                                    <small class="text-muted">
-                                        <i class="fas fa-lightbulb"></i> 
-                                        Puedes agregar hasta 10 cuentas adicionales. Los campos vacíos se ignorarán al guardar.
+
+                                    <small class="text-muted d-block mt-2">
+                                        <i class="fas fa-info-circle"></i> 
+                                        Puedes ingresar un CCI de 20 dígitos para identificar automáticamente el banco
                                     </small>
                                 </div>
                             </div>
 
-
                         </div>
+
+        {{-- ===== TAB 3: COLATERALES ===== --}}
+        <div class="tab-pane fade" id="tab-colaterales" role="tabpanel" aria-labelledby="tab-colaterales-tab">
+            
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i> 
+                <strong>Información de Colaterales:</strong> Edite o agregue personas que pueden ser contactadas como referencias del inversionista.
+            </div>
+
+            {{-- ========== COLATERALES EXISTENTES ========== --}}
+            @if($inversionista->colaterales && $inversionista->colaterales->count() > 0)
+            <div class="card card-secondary mb-4">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-user-friends"></i> Colaterales Existentes
+                    </h3>
+                </div>
+                <div class="card-body">
+                    @foreach($inversionista->colaterales as $index => $colateral)
+                        <div class="form-group colateral-existente mb-4" id="colateral-existente-{{ $colateral->id }}">
+                            <div class="card border-light">
+                                <div class="card-header bg-light">
+                                    <h5 class="mb-0 d-flex justify-content-between align-items-center">
+                                        <span>
+                                            <i class="fas fa-user-friends"></i> Colateral #{{ $index + 1 }}
+                                        </span>
+                                        <div class="custom-control custom-checkbox">
+                                            <input type="checkbox" 
+                                                    class="custom-control-input" 
+                                                    id="eliminar-colateral-{{ $colateral->id }}"
+                                                    name="colaterales_eliminar[]" 
+                                                    value="{{ $colateral->id }}"
+                                                    onchange="marcarColateralEliminacion(this, 'colateral-existente-{{ $colateral->id }}')">
+                                            <label class="custom-control-label text-danger" style="font-size:16px;"
+                                                   for="eliminar-colateral-{{ $colateral->id }}">
+                                                <i class="fas fa-trash"></i> Eliminar
+                                            </label>
+                                        </div>
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    {{-- Campos ocultos para identificar el colateral --}}
+                                    <input type="hidden" name="colaterales_existentes_id[]" value="{{ $colateral->id }}">
+
+                                    {{-- Fila 1: Nombres y Apellidos --}}
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <label>Nombres <b>(*)</b></label>
+                                            <div class="input-group">
+                                                <div class="input-group-prepend">
+                                                    <span class="input-group-text"><i class="fas fa-user"></i></span>
+                                                </div>
+                                                <input type="text" 
+                                                        name="colaterales_existentes_nombres[]" 
+                                                        class="form-control"
+                                                        value="{{ $colateral->nombres }}"
+                                                        placeholder="Nombres"
+                                                        maxlength="100">
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label>Apellidos</label>
+                                            <div class="input-group">
+                                                <div class="input-group-prepend">
+                                                    <span class="input-group-text"><i class="fas fa-user"></i></span>
+                                                </div>
+                                                <input type="text" 
+                                                        name="colaterales_existentes_apellidos[]" 
+                                                        class="form-control"
+                                                        value="{{ $colateral->apellidos }}"
+                                                        placeholder="Apellidos"
+                                                        maxlength="100">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {{-- Fila 2: Email y Teléfono --}}
+                                    <div class="row mt-2">
+                                        <div class="col-md-6">
+                                            <label>Email</label>
+                                            <div class="input-group">
+                                                <div class="input-group-prepend">
+                                                    <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                                                </div>
+                                                <input type="email" 
+                                                        name="colaterales_existentes_email[]" 
+                                                        class="form-control"
+                                                        value="{{ $colateral->email }}"
+                                                        placeholder="correo@ejemplo.com"
+                                                        maxlength="150">
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label>Teléfono</label>
+                                            <div class="input-group">
+                                                <div class="input-group-prepend">
+                                                    <span class="input-group-text"><i class="fas fa-phone"></i></span>
+                                                </div>
+                                                <input type="text" 
+                                                        name="colaterales_existentes_telefono[]" 
+                                                        class="form-control"
+                                                        value="{{ $colateral->telefono }}"
+                                                        placeholder="999999999"
+                                                        maxlength="15"
+                                                        oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {{-- Fila 3: Relación --}}
+                                    <div class="row mt-2">
+                                        <div class="col-12">
+                                            <label>Relación <b>(*)</b></label>
+                                            <div class="input-group">
+                                                <div class="input-group-prepend">
+                                                    <span class="input-group-text"><i class="fas fa-link"></i></span>
+                                                </div>
+                                                <input type="text" 
+                                                        name="colaterales_existentes_relacion[]" 
+                                                        class="form-control"
+                                                        value="{{ $colateral->relacion }}"
+                                                        placeholder="Ej: Familiar, Amigo, Socio..."
+                                                        maxlength="50">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <small class="text-muted d-block mt-2">
+                                        <i class="fas fa-calendar"></i> 
+                                        Registrado: {{ $colateral->created_at->format('d/m/Y H:i') }}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+            @else
+            <div class="alert alert-warning text-center">
+                <i class="fas fa-exclamation-triangle"></i>
+                No hay colaterales registrados actualmente
+            </div>
+            @endif
+
+            {{-- ========== AGREGAR NUEVOS COLATERALES ========== --}}
+            <div class="card card-success">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-plus-circle"></i> Agregar Nuevos Colaterales
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div id="colaterales-container"></div>
+
+                    <button type="button" class="btn btn-primary btn-sm" onclick="agregarColateral()">
+                        <i class="fas fa-plus"></i> Agregar nuevo colateral
+                    </button>
+
+                    <small class="text-muted d-block mt-2">
+                        <i class="fas fa-info-circle"></i> 
+                        Máximo 10 colaterales en total
+                    </small>
+                </div>
+            </div>
+
+        </div>                        
+
+
 
                         {{-- ===== TAB 2: ARCHIVOS RELACIONADOS ===== --}}
                         <div class="tab-pane fade" id="tab-archivos" role="tabpanel" aria-labelledby="tab-archivos-tab">
@@ -540,6 +738,22 @@
     box-shadow: 0 4px 8px rgba(0,0,0,0.1);
 }
 
+
+/* Estilo para cuentas existentes marcadas para eliminar */
+.cuenta-marcada-eliminar {
+    opacity: 0.5;
+}
+
+.cuenta-marcada-eliminar .card {
+    border: 2px solid #dc3545 !important;
+    background-color: #ffebee !important;
+}
+
+.cuenta-marcada-eliminar input {
+    text-decoration: line-through;
+    background-color: #ffebee !important;
+}
+
 /* Estilo para filas/cards marcados para eliminar */
 .fila-eliminar {
     background-color: #ffebee !important;
@@ -556,6 +770,25 @@
     padding: 0.125rem 0.25rem;
     font-size: 0.75rem;
 }
+
+/* Estilos para colaterales */
+.marcado-eliminar {
+    opacity: 0.5;
+    background-color: #ffe0e0 !important;
+    border: 2px dashed #dc3545 !important;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 </style>
 @endpush
 
@@ -563,37 +796,101 @@
 <script>
 
 /* ============================================================
-   GESTIÓN DE CUENTAS ADICIONALES - EDIT
+   GESTIÓN DE CUENTAS ADICIONALES CON BANCO
    ============================================================ */
 
-let contadorCuentas = 1;
+let contadorCuentas = 0;
 
-// Crear nuevo campo de cuenta
+// Códigos de bancos para identificación por CCI
+const codigosBancos = {
+    '002': 'BCP',
+    '003': 'INTERBANK',
+    '007': 'CITIBANK',
+    '009': 'SCOTIABANK',
+    '011': 'BBVA',
+    '018': 'NACION',
+    '023': 'BANCOM',
+    '060': 'ICBC',
+    '063': 'BCI',
+    '033': 'PICHINCHA',
+    '058': 'ALFIN',
+    '037': 'SANTANDER',
+    '038': 'BANBIF',
+    '055': 'RIPLEY',
+    '091': 'COMPARTAMOS',
+    '049': 'MIBANCO',
+    '053': 'GNB',
+    '054': 'FALABELLA',
+    '056': 'SANTANDER CONS.'
+};
+
+// Crear campo para nueva cuenta
 function crearCampoCuenta() {
     contadorCuentas++;
     const div = document.createElement('div');
-    div.classList.add('form-group', 'cuenta-item');
-    
+    div.className = 'form-group cuenta-item mb-4';
     div.innerHTML = `
-        <label>Nueva Cuenta Adicional #${contadorCuentas}</label>
-        <div class="input-group mb-3">
-            <div class="input-group-prepend">
-                <span class="input-group-text"><i class="fas fa-university"></i></span>
+        <div class="card">
+            <div class="card-header bg-light">
+                <h5 class="mb-0 d-flex justify-content-between align-items-center">
+                    <span>
+                        <i class="fas fa-credit-card"></i> Nueva Cuenta Adicional #${contadorCuentas}
+                    </span>
+                    <button type="button" 
+                            class="btn btn-danger btn-sm" 
+                            onclick="eliminarCuenta(this)">
+                        <i class="fas fa-trash"></i> Eliminar
+                    </button>
+                </h5>
             </div>
-            <input type="text" 
-                   name="nro_cuenta[]" 
-                   class="form-control"
-                   placeholder="Ej: 1234567890123456"
-                   maxlength="20"
-                   oninput="this.value = this.value.replace(/\\D/g, '')">
-            <div class="input-group-append">
-                <button type="button" class="btn btn-danger" onclick="eliminarCuenta(this)">
-                    <i class="fas fa-times"></i>
-                </button>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <label>Banco <b>(*)</b></label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text"><i class="fas fa-university"></i></span>
+                            </div>
+                            <input type="text" 
+                                   name="banco_nombre[]" 
+                                   class="form-control banco-nombre-input"
+                                   placeholder="BCP, INTERBANK..."
+                                   maxlength="50"
+                                   style="text-transform: uppercase;">
+                        </div>
+                    </div>
+
+                    <div class="col-md-9">
+                        <label>Número de Cuenta / CCI <b>(*)</b></label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text"><i class="fas fa-file-invoice-dollar"></i></span>
+                            </div>
+                            <input type="text" 
+                                   name="nro_cuenta[]" 
+                                   class="form-control nro-cuenta-input"
+                                   placeholder="Ej: 1234567890123456 o CCI (20 dígitos)"
+                                   maxlength="25"
+                                   oninput="validarYDetectarBanco(this)">
+                            <div class="input-group-append">
+                                <button type="button" 
+                                        class="btn btn-info btn-identificar" 
+                                        onclick="identificarBancoPorCCI(this)"
+                                        title="Identificar banco por CCI">
+                                    <i class="fas fa-search"></i> Identificar Banco
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="banco-info-detected alert alert-success mt-3" style="display: none;">
+                    <i class="fas fa-check-circle"></i> 
+                    <strong>Banco detectado:</strong> <span class="banco-nombre-detectado"></span>
+                </div>
             </div>
         </div>
     `;
-    
     return div;
 }
 
@@ -635,13 +932,201 @@ function renumerarCuentas() {
     contadorCuentas = cuentas.length;
 }
 
-// Marcar fila para eliminación (cuentas existentes)
-function marcarFilaEliminacion(checkbox, rowId) {
-    const fila = document.getElementById(rowId);
-    if (checkbox.checked) {
-        fila.classList.add('fila-eliminar');
+// Validar y detectar banco automáticamente
+function validarYDetectarBanco(input) {
+    // Solo permitir números
+    input.value = input.value.replace(/\D/g, '');
+    
+    const valor = input.value;
+    const cuentaItem = input.closest('.cuenta-item');
+    const bancoInput = cuentaItem.querySelector('.banco-nombre-input');
+    const infoDetected = cuentaItem.querySelector('.banco-info-detected');
+    
+    // Si tiene 20 dígitos (CCI), intentar identificar banco
+    if (valor.length === 20) {
+        const codigoBanco = valor.substring(0, 3);
+        
+        if (codigosBancos[codigoBanco]) {
+            const nombreBanco = codigosBancos[codigoBanco];
+            
+            // Autocompletar el campo de banco
+            bancoInput.value = nombreBanco;
+            
+            // Mostrar mensaje de banco detectado
+            if (infoDetected) {
+                const nombreSpan = infoDetected.querySelector('.banco-nombre-detectado');
+                nombreSpan.textContent = nombreBanco;
+                infoDetected.style.display = 'block';
+                
+                // Ocultar mensaje después de 3 segundos
+                setTimeout(() => {
+                    infoDetected.style.display = 'none';
+                }, 3000);
+            }
+        }
     } else {
-        fila.classList.remove('fila-eliminar');
+        // Ocultar mensaje si no es CCI completo
+        if (infoDetected) {
+            infoDetected.style.display = 'none';
+        }
+    }
+}
+
+// Validar y detectar banco automáticamente en CUENTAS EXISTENTES
+function validarYDetectarBancoExistente(input) {
+    // Solo permitir números
+    input.value = input.value.replace(/\D/g, '');
+    
+    const valor = input.value;
+    const cuentaDiv = input.closest('.cuenta-existente');
+    const bancoInput = cuentaDiv.querySelector('.banco-nombre-input-existente');
+    const infoDetected = cuentaDiv.querySelector('.banco-info-detected-existente');
+    
+    // Si tiene 20 dígitos (CCI), intentar identificar banco
+    if (valor.length === 20) {
+        const codigoBanco = valor.substring(0, 3);
+        
+        if (codigosBancos[codigoBanco]) {
+            const nombreBanco = codigosBancos[codigoBanco];
+            
+            // Autocompletar el campo de banco
+            bancoInput.value = nombreBanco;
+            
+            // Mostrar mensaje de banco detectado
+            if (infoDetected) {
+                const nombreSpan = infoDetected.querySelector('.banco-nombre-detectado-existente');
+                nombreSpan.textContent = nombreBanco;
+                infoDetected.style.display = 'block';
+                
+                // Ocultar mensaje después de 3 segundos
+                setTimeout(() => {
+                    infoDetected.style.display = 'none';
+                }, 3000);
+            }
+        }
+    } else {
+        // Ocultar mensaje si no es CCI completo
+        if (infoDetected) {
+            infoDetected.style.display = 'none';
+        }
+    }
+}
+
+// Identificar banco por CCI al hacer clic en el botón
+function identificarBancoPorCCI(button) {
+    const cuentaItem = button.closest('.cuenta-item');
+    const input = cuentaItem.querySelector('.nro-cuenta-input');
+    const bancoInput = cuentaItem.querySelector('.banco-nombre-input');
+    const valor = input.value.trim();
+    
+    if (!valor) {
+        Swal.fire({
+            icon: 'warning',
+            title: 'Campo vacío',
+            text: 'Ingrese un número de cuenta o CCI',
+        });
+        return;
+    }
+    
+    if (valor.length !== 20) {
+        Swal.fire({
+            icon: 'info',
+            title: 'CCI requerido',
+            text: 'Para identificación automática, ingrese un CCI de 20 dígitos',
+        });
+        return;
+    }
+    
+    const codigoBanco = valor.substring(0, 3);
+    
+    if (codigosBancos[codigoBanco]) {
+        const nombreBanco = codigosBancos[codigoBanco];
+        
+        // Autocompletar el campo de banco
+        bancoInput.value = nombreBanco;
+        
+        Swal.fire({
+            icon: 'success',
+            title: 'Banco identificado',
+            text: nombreBanco,
+            timer: 2000,
+            showConfirmButton: false
+        });
+    } else {
+        Swal.fire({
+            icon: 'error',
+            title: 'No identificado',
+            text: 'No se pudo identificar el banco con el código: ' + codigoBanco,
+        });
+    }
+}
+
+// Identificar banco por CCI al hacer clic en el botón - CUENTAS EXISTENTES
+function identificarBancoPorCCIExistente(button) {
+    const cuentaDiv = button.closest('.cuenta-existente');
+    const input = cuentaDiv.querySelector('.nro-cuenta-input-existente');
+    const bancoInput = cuentaDiv.querySelector('.banco-nombre-input-existente');
+    const valor = input.value.trim();
+    
+    if (!valor) {
+        Swal.fire({
+            icon: 'warning',
+            title: 'Campo vacío',
+            text: 'Ingrese un número de cuenta o CCI',
+        });
+        return;
+    }
+    
+    if (valor.length !== 20) {
+        Swal.fire({
+            icon: 'info',
+            title: 'CCI requerido',
+            text: 'Para identificación automática, ingrese un CCI de 20 dígitos',
+        });
+        return;
+    }
+    
+    const codigoBanco = valor.substring(0, 3);
+    
+    if (codigosBancos[codigoBanco]) {
+        const nombreBanco = codigosBancos[codigoBanco];
+        
+        // Autocompletar el campo de banco
+        bancoInput.value = nombreBanco;
+        
+        Swal.fire({
+            icon: 'success',
+            title: 'Banco identificado',
+            text: nombreBanco,
+            timer: 2000,
+            showConfirmButton: false
+        });
+    } else {
+        Swal.fire({
+            icon: 'error',
+            title: 'No identificado',
+            text: 'No se pudo identificar el banco con el código: ' + codigoBanco,
+        });
+    }
+}
+
+// Marcar cuenta existente para eliminación
+function marcarCuentaEliminacion(checkbox, cuentaId) {
+    const cuentaDiv = document.getElementById(cuentaId);
+    if (checkbox.checked) {
+        cuentaDiv.classList.add('cuenta-marcada-eliminar');
+        // Deshabilitar inputs cuando está marcada para eliminar
+        const inputs = cuentaDiv.querySelectorAll('input[type="text"]');
+        inputs.forEach(input => {
+            input.disabled = true;
+        });
+    } else {
+        cuentaDiv.classList.remove('cuenta-marcada-eliminar');
+        // Habilitar inputs cuando se desmarca
+        const inputs = cuentaDiv.querySelectorAll('input[type="text"]');
+        inputs.forEach(input => {
+            input.disabled = false;
+        });
     }
 }
 
@@ -666,6 +1151,192 @@ function limpiarCamposVacios() {
         }
     });
 }
+
+
+/* ============================================================
+   GESTIÓN DE COLATERALES
+   ============================================================ */
+
+const MAX_COLATERALES = 10;
+let contadorColaterales = 0;
+
+function agregarColateral() {
+    const container = document.getElementById('colaterales-container');
+    const colateralesExistentes = document.querySelectorAll('.colateral-existente').length;
+    const colateralesNuevos = container.querySelectorAll('.colateral-item').length;
+    const totalColaterales = colateralesExistentes + colateralesNuevos;
+    
+    if (totalColaterales >= MAX_COLATERALES) {
+        Swal.fire({
+            icon: 'warning',
+            title: 'Límite alcanzado',
+            text: `Solo puedes tener hasta ${MAX_COLATERALES} colaterales en total.`,
+            confirmButtonColor: '#3085d6'
+        });
+        return;
+    }
+    
+    contadorColaterales++;
+    
+    const nuevoColateral = document.createElement('div');
+    nuevoColateral.classList.add('form-group', 'colateral-item', 'mb-4');
+    nuevoColateral.setAttribute('data-colateral-index', contadorColaterales);
+    nuevoColateral.style.animation = 'slideIn 0.3s ease-out';
+    
+    nuevoColateral.innerHTML = `
+        <div class="card border-success">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0 d-flex justify-content-between align-items-center">
+                    <span>
+                        <i class="fas fa-user-plus"></i> Nuevo Colateral #<span class="colateral-numero">${contadorColaterales}</span>
+                    </span>
+                    <button type="button" 
+                            class="btn btn-danger btn-sm" 
+                            onclick="eliminarColateralNuevo(this)">
+                        <i class="fas fa-trash"></i> Eliminar
+                    </button>
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <label>Nombres <b>(*)</b></label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text"><i class="fas fa-user"></i></span>
+                            </div>
+                            <input type="text" 
+                                   name="colateral_nombres[]" 
+                                   class="form-control"
+                                   placeholder="Nombres"
+                                   maxlength="100"
+                                   data-colateral-index="${contadorColaterales}">
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Apellidos</label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text"><i class="fas fa-user"></i></span>
+                            </div>
+                            <input type="text" 
+                                   name="colateral_apellidos[]" 
+                                   class="form-control"
+                                   placeholder="Apellidos"
+                                   maxlength="100"
+                                   data-colateral-index="${contadorColaterales}">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-2">
+                    <div class="col-md-6">
+                        <label>Email</label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                            </div>
+                            <input type="email" 
+                                   name="colateral_email[]" 
+                                   class="form-control"
+                                   placeholder="correo@ejemplo.com"
+                                   maxlength="150"
+                                   data-colateral-index="${contadorColaterales}">
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Teléfono</label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text"><i class="fas fa-phone"></i></span>
+                            </div>
+                            <input type="text" 
+                                   name="colateral_telefono[]" 
+                                   class="form-control"
+                                   placeholder="999999999"
+                                   maxlength="15"
+                                   data-colateral-index="${contadorColaterales}"
+                                   oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-2">
+                    <div class="col-12">
+                        <label>Relación <b>(*)</b></label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text"><i class="fas fa-link"></i></span>
+                            </div>
+                            <input type="text" 
+                                   name="colateral_relacion[]" 
+                                   class="form-control"
+                                   placeholder="Ej: Familiar, Amigo, Socio..."
+                                   maxlength="50"
+                                   data-colateral-index="${contadorColaterales}">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    container.appendChild(nuevoColateral);
+    
+    actualizarNumeracionColaterales();
+}
+
+function eliminarColateralNuevo(btn) {
+    Swal.fire({
+        title: '¿Eliminar este colateral?',
+        text: 'Esta acción no se puede deshacer',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Sí, eliminar',
+        cancelButtonText: 'Cancelar'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            const colateralItem = btn.closest('.colateral-item');
+            
+            colateralItem.style.transition = 'opacity 0.3s';
+            colateralItem.style.opacity = '0';
+            
+            setTimeout(() => {
+                colateralItem.remove();
+                actualizarNumeracionColaterales();
+            }, 300);
+        }
+    });
+}
+
+function marcarColateralEliminacion(checkbox, cardId) {
+    const card = document.getElementById(cardId);
+    const cardElement = card.querySelector('.card');
+    const inputs = card.querySelectorAll('input[type="text"], input[type="email"]');
+    
+    if (checkbox.checked) {
+        cardElement.classList.add('marcado-eliminar');
+        inputs.forEach(input => input.disabled = true);
+    } else {
+        cardElement.classList.remove('marcado-eliminar');
+        inputs.forEach(input => input.disabled = false);
+    }
+}
+
+function actualizarNumeracionColaterales() {
+    const colateralesNuevos = document.querySelectorAll('#colaterales-container .colateral-item');
+    colateralesNuevos.forEach((colateral, index) => {
+        const numeroSpan = colateral.querySelector('.colateral-numero');
+        if (numeroSpan) {
+            numeroSpan.textContent = index + 1;
+        }
+    });
+}
+
 
 
 /* ============================================================

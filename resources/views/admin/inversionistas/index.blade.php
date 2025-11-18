@@ -27,6 +27,7 @@
        <thead>
         <tr class="thead-dark">
             <th>Nro</th>
+            <th>Código</th>
             <th>Nro Documento</th>
             <th>Nombres y Apellidos</th>
             <th>Email</th>
@@ -41,6 +42,7 @@
     @foreach ($inversionistas as $inversionista)
         <tr>
             <td>{{ $contador++}} </td>
+            <td>{{ $inversionista->codigo }} </td>
             <td>{{ $inversionista->nro_documento }} </td>
             <td>{{ $inversionista->nombre }} {{ $inversionista->apellido }} </td>
             <td>{{ $inversionista->email }} </td>

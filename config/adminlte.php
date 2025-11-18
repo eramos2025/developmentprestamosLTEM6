@@ -371,11 +371,11 @@ return [
             ],    
         ],
         [
-            'text' => 'Clientes',
+            'text' => 'Empresarios',
             'icon' => 'fas fa-handshake',
             'submenu' => [
                 [
-                    'text' => 'Listado de clientes',
+                    'text' => 'Listado de empresarios',
                     'url' => 'admin/clientes',
                 ],
             ],    
@@ -389,6 +389,21 @@ return [
                     'url' => 'admin/inversionistas',
                 ],
             ],    
+        ],
+        [
+            'text' => 'Prestamos',
+            'icon' => 'fas fa-hand-holding-usd',
+            'submenu' => [
+                [
+                    'text' => 'Listado de Prestamos',
+                    'url' => 'admin/prestamos',
+                ],
+            ],    
+        ],
+        [
+            'text' => 'Calculadora',
+            'url' => 'admin/prestamos/create',
+            'icon' => 'fas fa-calculator',
         ],
     ],
 
@@ -519,7 +534,7 @@ return [
             ],
         ],
         'Select2' => [
-            'active' => false,
+            'active' => true,
             'files' => [
                 [
                     'type' => 'js',

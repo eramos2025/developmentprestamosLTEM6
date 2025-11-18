@@ -3,6 +3,7 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
 {
@@ -13,6 +14,9 @@ return new class extends Migration
     {
         Schema::create('clientes', function (Blueprint $table) {
             $table->id();
+
+            // ✅ CÓDIGO AUTOMÁTICO - Se generará mediante trigger
+            $table->string('codigo', 20)->unique()->nullable();
 
             $table->string('nro_documento',20)->unique();
             $table->string('nombre',200);
@@ -37,6 +41,8 @@ return new class extends Migration
 
             $table->timestamps();
         });
+
+
     }
 
     /**
@@ -44,6 +50,7 @@ return new class extends Migration
      */
     public function down(): void
     {
+        // Eliminar tabla
         Schema::dropIfExists('clientes');
     }
 };

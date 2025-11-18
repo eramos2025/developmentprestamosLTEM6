@@ -1,7 +1,7 @@
 @extends('adminlte::page')
 
 @section('content_header')
-    <h4>Nuevo Cliente</h4>
+    <h4>Nuevo Empresario</h4>
 @stop
 
 @section('content')
@@ -9,7 +9,7 @@
     <div class="col-md-10 offset-md-1">
         <div class="card card-outline card-primary">
             <div class="card-header">
-                <h3 class="card-title">Ingrese nuevo cliente</h3>
+                <h3 class="card-title">Ingrese nuevo empresario</h3>
             </div>
 
             <form action="{{ url('admin/clientes/create') }}" method="POST" enctype="multipart/form-data">
@@ -23,6 +23,13 @@
                                 <i class="fas fa-users-cog"></i> Datos Generales
                             </a>
                         </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" id="tab-referencias-tab" data-toggle="tab" href="#tab-referencias" role="tab" aria-controls="tab-referencias" aria-selected="false">
+                                <i class="fas fa-user-friends"></i> Datos de Referentes
+                            </a>
+                        </li>
+
                         <li class="nav-item">
                             <a class="nav-link" id="tab-archivos-tab" data-toggle="tab" href="#tab-archivos" role="tab" aria-controls="tab-archivos" aria-selected="false">
                                 <i class="fas fa-cloud-upload-alt"></i> Archivos Relacionados
@@ -124,7 +131,7 @@
     {{-- Teléfono de Referencia --}}
     <div class="col-md-4">
         <div class="form-group">
-            <label for="telefono_ref">Teléfono de Referencia</label><b> (*)</b>
+            <label for="telefono_ref">Teléfono Adicional</label>
             <div class="input-group mb-3">
                 <div class="input-group-prepend">
                     <span class="input-group-text"><i class="fas fa-phone"></i></span>
@@ -215,7 +222,7 @@
     {{-- Ocupación --}}
     <div class="col-md-6">
         <div class="form-group">
-            <label for="ocupacion">Ocupación</label><b> (*)</b>
+            <label for="ocupacion">Ocupación</label>
             <div class="input-group mb-3">
                 <div class="input-group-prepend">
                     <span class="input-group-text"><i class="far fa-id-badge"></i></span>
@@ -232,7 +239,7 @@
     {{-- Ingreso Mensual --}}
     <div class="col-md-6">
         <div class="form-group">
-            <label for="ing_mensual">Ingreso Mensual</label><b> (*)</b>
+            <label for="ing_mensual">Ingreso Mensual</label>
             <div class="input-group mb-3">
                 <input type="text" id="ing_mensual" name="ing_mensual" class="form-control"
                 placeholder="Ingresa tu Ingreso Mensual" >
@@ -251,7 +258,7 @@
 
                     {{-- Comentarios --}}
                     <div class="form-group">
-                        <label for="direccion">Comentarios</label><b> (*)</b>
+                        <label for="direccion">Comentarios</label>
                         <div class="input-group mb-3">
                             <div class="input-group-prepend">
                                 <span class="input-group-text"><i class="fas fa-clipboard"></i></span>
@@ -263,8 +270,98 @@
                             <small style="color:red"> {{ $message }} </small>
                         @enderror
                     </div>
-
                         </div>
+
+                        {{-- ===== TAB 2: REFERENCIAS ===== --}}
+                        <div class="tab-pane fade" id="tab-referencias" role="tabpanel" aria-labelledby="tab-referencias-tab">
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle"></i> Registra las personas de referencia del cliente (opcional)
+                            </div>
+
+                            <div id="referencias-container">
+                                {{-- Referencia 1 --}}
+                                <div class="card mb-3 referencia-card">
+                                    <div class="card-header bg-primary">
+                                        <h5 class="mb-0">
+                                            <i class="fas fa-user-friends"></i> Referencia #1
+                                            <button type="button" class="btn btn-sm btn-danger float-right d-none btn-eliminar-referencia">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    <label>Nombres</label>
+                                                    <div class="input-group mb-3">
+                                                        <div class="input-group-prepend">
+                                                            <span class="input-group-text"><i class="fas fa-user"></i></span>
+                                                        </div>
+                                                        <input type="text" name="ref_nombres[]" class="form-control" placeholder="Nombres de la referencia">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    <label>Apellidos</label>
+                                                    <div class="input-group mb-3">
+                                                        <div class="input-group-prepend">
+                                                            <span class="input-group-text"><i class="fas fa-user"></i></span>
+                                                        </div>
+                                                        <input type="text" name="ref_apellidos[]" class="form-control" placeholder="Apellidos de la referencia">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    <label>Correo Electrónico</label>
+                                                    <div class="input-group mb-3">
+                                                        <div class="input-group-prepend">
+                                                            <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                                                        </div>
+                                                        <input type="email" name="ref_email[]" class="form-control" placeholder="correo@ejemplo.com">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    <label>Teléfono</label>
+                                                    <div class="input-group mb-3">
+                                                        <div class="input-group-prepend">
+                                                            <span class="input-group-text"><i class="fas fa-phone"></i></span>
+                                                        </div>
+                                                        <input type="text" name="ref_telefono[]" class="form-control" placeholder="Número de teléfono">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-12">
+                                                <div class="form-group">
+                                                    <label>Relación con el Cliente</label>
+                                                    <div class="input-group mb-3">
+                                                        <div class="input-group-prepend">
+                                                            <span class="input-group-text"><i class="fas fa-handshake"></i></span>
+                                                        </div>
+                                                        <input type="text" name="ref_relacion[]" class="form-control" placeholder="Ej: Familiar, Amigo, Colega, etc.">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="text-center mt-3">
+                                <button type="button" class="btn btn-success" id="btn-agregar-referencia">
+                                    <i class="fas fa-plus"></i> Agregar Otra Referencia
+                                </button>
+                            </div>
+                        </div>
+
 
                         {{-- ===== TAB 2: ARCHIVOS RELACIONADOS ===== --}}
                         <div class="tab-pane fade" id="tab-archivos" role="tabpanel" aria-labelledby="tab-archivos-tab">
@@ -316,11 +413,129 @@
     transform: translateY(-5px);
     box-shadow: 0 4px 8px rgba(0,0,0,0.1);
 }
+.referencia-card {
+    border-left: 4px solid #007bff;
+}
+
 </style>
 @endpush
 
 @push('js')
 <script>
+
+// =========================================
+// Funciones para Referencias del cliente
+
+// Contador para las referencias
+let referenciaCount = 1;
+
+// Función para agregar una nueva referencia
+document.getElementById('btn-agregar-referencia').addEventListener('click', function() {
+    referenciaCount++;
+    
+    const nuevoCard = document.createElement('div');
+    nuevoCard.className = 'card mb-3 referencia-card';
+    nuevoCard.innerHTML = `
+        <div class="card-header bg-primary">
+            <h5 class="mb-0">
+                <i class="fas fa-user-friends"></i> Referencia #${referenciaCount}
+                <button type="button" class="btn btn-sm btn-danger float-right btn-eliminar-referencia" onclick="eliminarReferencia(this)">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>Nombres</label>
+                        <div class="input-group mb-3">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text"><i class="fas fa-user"></i></span>
+                            </div>
+                            <input type="text" name="ref_nombres[]" class="form-control" placeholder="Nombres de la referencia">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>Apellidos</label>
+                        <div class="input-group mb-3">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text"><i class="fas fa-user"></i></span>
+                            </div>
+                            <input type="text" name="ref_apellidos[]" class="form-control" placeholder="Apellidos de la referencia">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>Correo Electrónico</label>
+                        <div class="input-group mb-3">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                            </div>
+                            <input type="email" name="ref_email[]" class="form-control" placeholder="correo@ejemplo.com">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>Teléfono</label>
+                        <div class="input-group mb-3">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text"><i class="fas fa-phone"></i></span>
+                            </div>
+                            <input type="text" name="ref_telefono[]" class="form-control" placeholder="Número de teléfono">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <label>Relación con el Cliente</label>
+                        <div class="input-group mb-3">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text"><i class="fas fa-handshake"></i></span>
+                            </div>
+                            <input type="text" name="ref_relacion[]" class="form-control" placeholder="Ej: Familiar, Amigo, Colega, etc.">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    document.getElementById('referencias-container').appendChild(nuevoCard);
+});
+
+// Función para eliminar una referencia
+function eliminarReferencia(button) {
+    const card = button.closest('.referencia-card');
+    card.remove();
+    
+    // Renumerar las referencias restantes
+    const referencias = document.querySelectorAll('.referencia-card');
+    referencias.forEach((ref, index) => {
+        const header = ref.querySelector('.card-header h5');
+        const numero = index + 1;
+        header.innerHTML = `
+            <i class="fas fa-user-friends"></i> Referencia #${numero}
+            ${numero > 1 ? `<button type="button" class="btn btn-sm btn-danger float-right btn-eliminar-referencia" onclick="eliminarReferencia(this)">
+                <i class="fas fa-trash"></i>
+            </button>` : ''}
+        `;
+    });
+    
+    referenciaCount = referencias.length;
+}
+
+// =========================================
+// Función para mostrar archivos con preview
+
 function mostrarArchivosConPreview(input) {
     const preview = document.getElementById('preview-archivos');
     const files = input.files;

@@ -6,6 +6,10 @@
 @section('adminlte_css')
     @stack('css')
     @yield('css')
+    
+    {{-- ⭐ TOASTR CSS - AGREGAR AQUÍ --}}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
+
 @stop
 
 @section('classes_body', $layoutHelper->makeBodyClasses())
@@ -56,6 +60,28 @@
     @stack('js')
     @yield('js')
 
+    {{-- ⭐ TOASTR JS - AGREGAR AQUÍ --}}
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+    
+    {{-- ⭐ CONFIGURACIÓN GLOBAL DE TOASTR --}}
+    <script>
+        // Configurar Toastr globalmente
+        if (typeof toastr !== 'undefined') {
+            toastr.options = {
+                "closeButton": true,
+                "progressBar": true,
+                "positionClass": "toast-top-right",
+                "timeOut": "3000",
+                "extendedTimeOut": "1000",
+                "showMethod": "fadeIn",
+                "hideMethod": "fadeOut",
+                "showEasing": "swing",
+                "hideEasing": "linear"
+            };
+        }
+    </script>
+
+    {{-- SweetAlert2 existente --}}
     @if(($mensaje = Session::get('mensaje')) && ($icono = Session::get('icono')))
         <script>
             Swal.fire({

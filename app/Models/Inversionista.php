@@ -14,6 +14,7 @@ class Inversionista extends Model
 
     //FALTABA ESTO:
     protected $fillable = [
+        'codigo',  // Campo agregado para código automático
         'nro_documento',
         'nombre',
         'apellido',
@@ -25,7 +26,8 @@ class Inversionista extends Model
         'departamento',
         'provincia',
         'distrito',
-        'nro_cuenta_principal',
+        'ocupacion',
+        //'nro_cuenta_principal',
         'monto_inversion',
         'comentarios',
     ];
@@ -46,6 +48,17 @@ class Inversionista extends Model
         return $this->hasMany(InversionistaCuenta::class, 'inversionista_id');
     }
 
+    // ✅ NUEVA: Relación con colaterales
+    public function colaterales()
+    {
+        return $this->hasMany(InversionistaColateral::class, 'inversionista_id');
+    }
+
+    // Relación con Prestamos
+    public function prestamos()
+    {
+        return $this->hasMany(Prestamo::class, 'inversionista_id');
+    }
 
     // Accessor para nombre completo
     public function getNombreCompletoAttribute()

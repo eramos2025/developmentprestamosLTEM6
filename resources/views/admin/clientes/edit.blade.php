@@ -1,7 +1,7 @@
 @extends('adminlte::page')
 
 @section('content_header')
-   <h4>Editar Cliente</h4>
+   <h4>Editar Empresario</h4>
 @stop
 
 @section('content')
@@ -9,7 +9,7 @@
     <div class="col-md-10 offset-md-1">
         <div class="card card-outline card-success">
             <div class="card-header">
-                <h3 class="card-title">Modificar Cliente</h3>
+                <h3 class="card-title">Modificar Empresario</h3>
             </div>
 
             <form action="{{ url('admin/clientes', $cliente->id) }}" method="POST"  enctype="multipart/form-data">
@@ -24,6 +24,14 @@
                                 <i class="fas fa-users-cog"></i> Datos Generales
                             </a>
                         </li>
+
+                        {{-- ✅ TAB DE REFERENCIAS --}}
+                        <li class="nav-item">
+                            <a class="nav-link" id="tab-referencias-tab" data-toggle="tab" href="#tab-referencias" role="tab" aria-controls="tab-referencias" aria-selected="false">
+                                <i class="fas fa-user-friends"></i> Datos de Referentes
+                            </a>
+                        </li>                              
+
                         <li class="nav-item">
                             <a class="nav-link" id="tab-archivos-tab" data-toggle="tab" href="#tab-archivos" role="tab" aria-controls="tab-archivos" aria-selected="false">
                                 <i class="fas fa-cloud-upload-alt"></i> Archivos Relacionados
@@ -267,6 +275,173 @@
 
                         </div>
 
+        {{-- ===== TAB 2: DATOS DE REFERENTES ===== --}}
+        <div class="tab-pane fade" id="tab-referencias" role="tabpanel" aria-labelledby="tab-referencias-tab">
+            
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i> 
+                <strong>Información de Referentes:</strong> Edite o agregue personas que pueden ser contactadas como referencias del empresario.
+            </div>
+
+            {{-- ========== REFERENCIAS EXISTENTES ========== --}}
+            @if($cliente->referencias && $cliente->referencias->count() > 0)
+            <div class="card card-secondary mb-4">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-user-friends"></i> Referencias Existentes
+                    </h3>
+                </div>
+                <div class="card-body">
+                    @foreach($cliente->referencias as $index => $referencia)
+                        <div class="form-group referencia-existente mb-4" id="referencia-existente-{{ $referencia->id }}">
+                            <div class="card border-light">
+                                <div class="card-header bg-light">
+                                    <h5 class="mb-0 d-flex justify-content-between align-items-center">
+                                        <span>
+                                            <i class="fas fa-user-friends"></i> Referencia #{{ $index + 1 }}
+                                        </span>
+                                        <div class="custom-control custom-checkbox">
+                                            <input type="checkbox" 
+                                                    class="custom-control-input" 
+                                                    id="eliminar-referencia-{{ $referencia->id }}"
+                                                    name="referencias_eliminar[]" 
+                                                    value="{{ $referencia->id }}"
+                                                    onchange="marcarReferenciaEliminacion(this, 'referencia-existente-{{ $referencia->id }}')">
+                                            <label class="custom-control-label text-danger"  style="font-size:16px;"
+                                                    for="eliminar-referencia-{{ $referencia->id }}">
+                                               <i class="fas fa-trash"></i> Eliminar
+                                            </label>
+                                        </div>
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <input type="hidden" name="referencias_existentes_id[]" value="{{ $referencia->id }}">
+                                    
+                                    {{-- Fila 1: Nombres y Apellidos --}}
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <label>Nombres <b>(*)</b></label>
+                                            <div class="input-group">
+                                                <div class="input-group-prepend">
+                                                    <span class="input-group-text"><i class="fas fa-user"></i></span>
+                                                </div>
+                                                <input type="text" 
+                                                        name="referencias_existentes_nombres[]" 
+                                                        class="form-control"
+                                                        value="{{ $referencia->nombres }}"
+                                                        placeholder="Nombres"
+                                                        maxlength="100">
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label>Apellidos</label>
+                                            <div class="input-group">
+                                                <div class="input-group-prepend">
+                                                    <span class="input-group-text"><i class="fas fa-user"></i></span>
+                                                </div>
+                                                <input type="text" 
+                                                        name="referencias_existentes_apellidos[]" 
+                                                        class="form-control"
+                                                        value="{{ $referencia->apellidos }}"
+                                                        placeholder="Apellidos"
+                                                        maxlength="100">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {{-- Fila 2: Email y Teléfono --}}
+                                    <div class="row mt-2">
+                                        <div class="col-md-6">
+                                            <label>Email</label>
+                                            <div class="input-group">
+                                                <div class="input-group-prepend">
+                                                    <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                                                </div>
+                                                <input type="email" 
+                                                        name="referencias_existentes_email[]" 
+                                                        class="form-control"
+                                                        value="{{ $referencia->email }}"
+                                                        placeholder="correo@ejemplo.com"
+                                                        maxlength="150">
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label>Teléfono</label>
+                                            <div class="input-group">
+                                                <div class="input-group-prepend">
+                                                    <span class="input-group-text"><i class="fas fa-phone"></i></span>
+                                                </div>
+                                                <input type="text" 
+                                                        name="referencias_existentes_telefono[]" 
+                                                        class="form-control"
+                                                        value="{{ $referencia->telefono }}"
+                                                        placeholder="999999999"
+                                                        maxlength="15"
+                                                        oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {{-- Fila 3: Relación --}}
+                                    <div class="row mt-2">
+                                        <div class="col-12">
+                                            <label>Relación <b>(*)</b></label>
+                                            <div class="input-group">
+                                                <div class="input-group-prepend">
+                                                    <span class="input-group-text"><i class="fas fa-link"></i></span>
+                                                </div>
+                                                <input type="text" 
+                                                        name="referencias_existentes_relacion[]" 
+                                                        class="form-control"
+                                                        value="{{ $referencia->relacion }}"
+                                                        placeholder="Ej: Hermano, Amigo, Compañero de trabajo..."
+                                                        maxlength="50">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <small class="text-muted d-block mt-2">
+                                        <i class="fas fa-calendar"></i> 
+                                        Registrado: {{ $referencia->created_at->format('d/m/Y H:i') }}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+            @else
+            <div class="alert alert-warning text-center">
+                <i class="fas fa-exclamation-triangle"></i>
+                No hay referencias registradas actualmente
+            </div>
+            @endif
+
+            {{-- ========== AGREGAR NUEVAS REFERENCIAS ========== --}}
+            <div class="card card-success">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-plus-circle"></i> Agregar Nuevas Referencias
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div id="referencias-container"></div>
+
+                    <button type="button" class="btn btn-primary btn-sm" onclick="agregarReferencia()">
+                        <i class="fas fa-plus"></i> Agregar nueva referencia
+                    </button>
+
+                    <small class="text-muted d-block mt-2">
+                        <i class="fas fa-info-circle"></i> 
+                        Máximo 10 referencias en total
+                    </small>
+                </div>
+            </div>
+
+        </div>                       
+
 
 {{-- ===== TAB 2: ARCHIVOS RELACIONADOS ===== --}}
 <div class="tab-pane fade" id="tab-archivos" role="tabpanel" aria-labelledby="tab-archivos-tab">
@@ -392,18 +567,262 @@
 
 @push('css')
 <style>
+
+/* ============================================================
+   ESTILOS PARA REFERENCIAS
+   ============================================================ */
+
+.referencia-existente .card {
+    transition: all 0.3s ease;
+}
+
+.referencia-existente .card:hover {
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+.marcado-eliminar {
+    opacity: 0.6;
+    background-color: #fee !important;
+    border: 2px solid #dc3545 !important;
+}
+
+.marcado-eliminar input {
+    background-color: #fff3cd !important;
+}
+
+.referencia-item {
+    position: relative;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ============================================================
+   ESTILOS GENERALES
+   ============================================================ */
+
 .card {
     transition: transform 0.2s;
 }
+
 .card:hover {
     transform: translateY(-5px);
     box-shadow: 0 4px 8px rgba(0,0,0,0.1);
 }
+
+.no-click {
+    pointer-events: none;
+    cursor: default;
+    padding: 1%;
+}
+
+
 </style>
 @endpush
 
 @push('js')
 <script>
+
+/* ============================================================
+   VARIABLES GLOBALES
+   ============================================================ */
+const MAX_REFERENCIAS = 10;
+let contadorReferencias = 0;
+
+/* ============================================================
+   FUNCIONES PARA MANEJAR REFERENCIAS
+   ============================================================ */
+
+function agregarReferencia() {
+    const container = document.getElementById('referencias-container');
+    const referenciasExistentes = document.querySelectorAll('.referencia-existente').length;
+    const referenciasNuevas = container.querySelectorAll('.referencia-item').length;
+    const totalReferencias = referenciasExistentes + referenciasNuevas;
+    
+    if (totalReferencias >= MAX_REFERENCIAS) {
+        Swal.fire({
+            icon: 'warning',
+            title: 'Límite alcanzado',
+            text: `Solo puedes tener hasta ${MAX_REFERENCIAS} referencias en total.`,
+            confirmButtonColor: '#3085d6'
+        });
+        return;
+    }
+    
+    contadorReferencias++;
+    
+    const nuevaReferencia = document.createElement('div');
+    nuevaReferencia.classList.add('form-group', 'referencia-item', 'mb-4');
+    nuevaReferencia.setAttribute('data-referencia-index', contadorReferencias);
+    nuevaReferencia.style.animation = 'slideIn 0.3s ease-out';
+    
+    nuevaReferencia.innerHTML = `
+        <div class="card border-success">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0 d-flex justify-content-between align-items-center">
+                    <span>
+                        <i class="fas fa-user-plus"></i> Nueva Referencia #<span class="referencia-numero">${contadorReferencias}</span>
+                    </span>
+                    <button type="button" 
+                            class="btn btn-danger btn-sm" 
+                            onclick="eliminarReferenciaNueva(this)">
+                        <i class="fas fa-trash"></i> Eliminar
+                    </button>
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <label>Nombres <b>(*)</b></label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text"><i class="fas fa-user"></i></span>
+                            </div>
+                            <input type="text" 
+                                   name="referencia_nombres[]" 
+                                   class="form-control"
+                                   placeholder="Nombres"
+                                   maxlength="100"
+                                   data-referencia-index="${contadorReferencias}">
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Apellidos</label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text"><i class="fas fa-user"></i></span>
+                            </div>
+                            <input type="text" 
+                                   name="referencia_apellidos[]" 
+                                   class="form-control"
+                                   placeholder="Apellidos"
+                                   maxlength="100"
+                                   data-referencia-index="${contadorReferencias}">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-2">
+                    <div class="col-md-6">
+                        <label>Email</label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                            </div>
+                            <input type="email" 
+                                   name="referencia_email[]" 
+                                   class="form-control"
+                                   placeholder="correo@ejemplo.com"
+                                   maxlength="150"
+                                   data-referencia-index="${contadorReferencias}">
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Teléfono</label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text"><i class="fas fa-phone"></i></span>
+                            </div>
+                            <input type="text" 
+                                   name="referencia_telefono[]" 
+                                   class="form-control"
+                                   placeholder="999999999"
+                                   maxlength="15"
+                                   data-referencia-index="${contadorReferencias}"
+                                   oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-2">
+                    <div class="col-12">
+                        <label>Relación <b>(*)</b></label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text"><i class="fas fa-link"></i></span>
+                            </div>
+                            <input type="text" 
+                                   name="referencia_relacion[]" 
+                                   class="form-control"
+                                   placeholder="Ej: Hermano, Amigo, Compañero de trabajo..."
+                                   maxlength="50"
+                                   data-referencia-index="${contadorReferencias}">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    container.appendChild(nuevaReferencia);
+    
+    actualizarNumeracionReferencias();
+}
+
+function eliminarReferenciaNueva(btn) {
+    Swal.fire({
+        title: '¿Eliminar esta referencia?',
+        text: 'Esta acción no se puede deshacer',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Sí, eliminar',
+        cancelButtonText: 'Cancelar'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            const referenciaItem = btn.closest('.referencia-item');
+            
+            referenciaItem.style.transition = 'opacity 0.3s';
+            referenciaItem.style.opacity = '0';
+            
+            setTimeout(() => {
+                referenciaItem.remove();
+                actualizarNumeracionReferencias();
+            }, 300);
+        }
+    });
+}
+
+function marcarReferenciaEliminacion(checkbox, cardId) {
+    const card = document.getElementById(cardId);
+    const cardElement = card.querySelector('.card');
+    const inputs = card.querySelectorAll('input[type="text"], input[type="email"]');
+    
+    if (checkbox.checked) {
+        cardElement.classList.add('marcado-eliminar');
+        inputs.forEach(input => input.disabled = true);
+    } else {
+        cardElement.classList.remove('marcado-eliminar');
+        inputs.forEach(input => input.disabled = false);
+    }
+}
+
+function actualizarNumeracionReferencias() {
+    const referenciasNuevas = document.querySelectorAll('#referencias-container .referencia-item');
+    referenciasNuevas.forEach((referencia, index) => {
+        const numeroSpan = referencia.querySelector('.referencia-numero');
+        if (numeroSpan) {
+            numeroSpan.textContent = index + 1;
+        }
+    });
+}
+
+
+// =========================================
+// Funciones para Archivos
+// =========================================
+
 // Mostrar preview de archivos nuevos
 function mostrarArchivosConPreview(input) {
     const preview = document.getElementById('preview-archivos');
@@ -532,5 +951,45 @@ document.addEventListener('keydown', function(e) {
         cerrarModal();
     }
 });
+
+// =========================================
+// Validación antes de enviar el formulario
+// =========================================
+document.querySelector('form').addEventListener('submit', function(e) {
+    // Validar que las referencias tengan datos completos
+    const referencias = document.querySelectorAll('.referencia-card:not([style*="display: none"])');
+    let validacion = true;
+    let mensajeError = '';
+    
+    referencias.forEach((ref, index) => {
+        // Solo validar referencias que no están marcadas para eliminar
+        const botonValidar = ref.querySelector('button[disabled]');
+        if (botonValidar) return; // Saltar referencias validadas para eliminar
+        
+        const inputs = ref.querySelectorAll('input[type="text"], input[type="email"]');
+        inputs.forEach(input => {
+            // Validar solo campos requeridos (nombres y relacion)
+            if (input.name.includes('[nombres]') && !input.value.trim()) {
+                validacion = false;
+                mensajeError = 'El campo "Nombres" es obligatorio en todas las referencias';
+            }
+            if (input.name.includes('[relacion]') && !input.value.trim()) {
+                validacion = false;
+                mensajeError = 'El campo "Relación" es obligatorio en todas las referencias';
+            }
+        });
+    });
+    
+    if (!validacion) {
+        e.preventDefault();
+        Swal.fire({
+            icon: 'warning',
+            title: 'Campos incompletos',
+            text: mensajeError || 'Por favor completa todos los campos obligatorios de las referencias antes de guardar',
+            confirmButtonText: 'Entendido'
+        });
+    }
+});
+
 </script>
 @endpush
