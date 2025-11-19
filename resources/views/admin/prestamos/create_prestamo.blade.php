@@ -14,7 +14,7 @@
         <div class="col-md-12">
             <div class="card card-primary">
                 <div class="card-header">
-                    <h3 class="card-title">Información: Cliente - Inversionista</h3>
+                    <h3 class="card-title">Información: Empresario - Inversionista</h3>
                 </div>
 
                 <div class="card-body">
@@ -25,7 +25,7 @@
                                 {{-- Buscador Cliente --}}
                                 <div class="form-group">
                                     <label for="cliente_id">
-                                        <i class="fas fa-id-card"></i> Búsqueda del cliente <span class="text-danger">*</span>
+                                        <i class="fas fa-id-card"></i> Búsqueda del Empresario <span class="text-danger">*</span>
                                     </label>
                                     <select name="cliente_id" id="cliente_id" class="form-control select2" required>
                                         <option value="">Busque cliente...</option>
